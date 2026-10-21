@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>College Intelligence Dashboard — Career Navigator AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🏫</span> College Dashboard</div>
+  <div class="nav-links">
+    <a href="/dashboard">🎓 Student View</a>
+    <a href="/college-dashboard" class="active">🏫 College View</a>
+    <a href="/industry-portal">🏭 Industry View</a>
+    <a href="/skill-gap-radar">📡 Gap Radar</a>
+    <a href="/admin">🛡️ Admin</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar">🏫</div>
+    <span style="font-size:13px;font-weight:600;color:#4a5568;margin:0 8px">College Admin</span>
+    <button class="logout-btn" onclick="window.location='/dashboard'">Student View</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+
+  <!-- Header Banner -->
+  <div style="background:linear-gradient(135deg,#1a365d,#2a4a7f,#2c5282);border-radius:16px;padding:24px 32px;margin-bottom:24px;color:white;display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:11px;opacity:.7;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">🏫 Academia Intelligence Platform</div>
+      <h1 style="font-size:22px;font-weight:800;margin-bottom:6px">College Intelligence Dashboard</h1>
+      <p style="font-size:13px;opacity:.8">Real-time student skill analytics, placement readiness aur industry gap visibility</p>
+    </div>
+    <div style="display:flex;gap:12px">
+      <div class="col-stat-box" id="csb1"><div class="csb-num">—</div><div class="csb-lbl">Total Students</div></div>
+      <div class="col-stat-box" id="csb2"><div class="csb-num">—</div><div class="csb-lbl">Placement Ready</div></div>
+      <div class="col-stat-box" id="csb3"><div class="csb-num">—</div><div class="csb-lbl">First Gen</div></div>
+      <div class="col-stat-box" id="csb4"><div class="csb-num">—</div><div class="csb-lbl">Avg CGPA</div></div>
+    </div>
+  </div>
+
+  <!-- KPI Cards Row -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px">
+    <div class="kpi-card blue"><div class="kpi-icon">🎯</div><div class="kpi-num" id="k1">72%</div><div class="kpi-lbl">Placement Ready</div><div class="kpi-trend">↑ 8% this month</div></div>
+    <div class="kpi-card green"><div class="kpi-icon">💼</div><div class="kpi-num" id="k2">58%</div><div class="kpi-lbl">Internship Ready</div><div class="kpi-trend">↑ 12% this month</div></div>
+    <div class="kpi-card orange"><div class="kpi-icon">⚡</div><div class="kpi-num" id="k3">SQL</div><div class="kpi-lbl">Top Skill Gap</div><div class="kpi-trend">🔴 Critical</div></div>
+    <div class="kpi-card purple"><div class="kpi-icon">📈</div><div class="kpi-num" id="k4">AI/ML</div><div class="kpi-lbl">Top Industry Demand</div><div class="kpi-trend">↑ 32% demand</div></div>
+    <div class="kpi-card red"><div class="kpi-icon">⚠️</div><div class="kpi-num" id="k5">28%</div><div class="kpi-lbl">Power BI Gap</div><div class="kpi-trend">🔴 Needs Action</div></div>
+  </div>
+
+  <!-- Main Grid -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px">
+
+    <!-- Branch-wise Skill Heatmap -->
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:16px">🔥 Branch-wise Skill Heatmap</div>
+      <div style="overflow-x:auto">
+        <table class="heatmap-table">
+          <thead>
+            <tr>
+              <th>Branch</th>
+              <th>Python</th><th>SQL</th><th>Power BI</th>
+              <th>ML/AI</th><th>Cloud</th><th>Communication</th>
+              <th>Placement Score</th>
+            </tr>
+          </thead>
+          <tbody id="heatmapBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Placement Readiness Gauge -->
+    <div class="card" style="text-align:center">
+      <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:16px">🎯 Overall Placement Readiness</div>
+      <canvas id="gaugeChart" height="200"></canvas>
+      <div style="margin-top:12px">
+        <div style="font-size:32px;font-weight:800;color:#667eea">72%</div>
+        <div style="font-size:13px;color:#718096">College Average</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+        <div style="background:#f0fff4;padding:10px;border-radius:8px"><div style="font-size:16px;font-weight:700;color:#276749">85%</div><div style="font-size:11px;color:#718096">CSE</div></div>
+        <div style="background:#fff5f5;padding:10px;border-radius:8px"><div style="font-size:16px;font-weight:700;color:#c53030">58%</div><div style="font-size:11px;color:#718096">Mechanical</div></div>
+        <div style="background:#fffaf0;padding:10px;border-radius:8px"><div style="font-size:16px;font-weight:700;color:#c05621">68%</div><div style="font-size:11px;color:#718096">IT</div></div>
+        <div style="background:#f0f4ff;padding:10px;border-radius:8px"><div style="font-size:16px;font-weight:700;color:#2c5282">76%</div><div style="font-size:11px;color:#718096">AIML</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px">
+
+    <!-- Industry Demand vs Student Skills -->
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:14px">📡 Industry Demand vs College Output</div>
+      <canvas id="demandVsSkillChart" height="220"></canvas>
+    </div>
+
+    <!-- Category Distribution -->
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:14px">👥 Student Category Distribution</div>
+      <canvas id="categoryChart" height="220"></canvas>
+    </div>
+
+    <!-- Monthly Progress -->
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:14px">📈 Placement Readiness Trend</div>
+      <canvas id="trendChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Action Plan + Top Students -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+
+    <!-- AI Action Plan -->
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:6px">🤖 AI Recommended Action Plan</div>
+      <div style="font-size:13px;color:#718096;margin-bottom:16px">Critical gaps close karne ke liye</div>
+      <div id="actionPlan">
+        <div class="action-item critical">
+          <div class="action-icon">🔴</div>
+          <div class="action-content">
+            <div class="action-title">SQL Advanced Module Add Karo</div>
+            <div class="action-desc">Power BI + SQL gap 57% hai. 20-hour module add karne se 320+ students benefit honge.</div>
+            <div class="action-impact">📈 Impact: Placement readiness +12%</div>
+          </div>
+          <span class="action-badge urgent">Urgent</span>
+        </div>
+        <div class="action-item high">
+          <div class="action-icon">🟠</div>
+          <div class="action-content">
+            <div class="action-title">Power BI Industry Workshop</div>
+            <div class="action-desc">Industry partner se Power BI workshop organize karo. Free certification bhi milegi.</div>
+            <div class="action-impact">📈 Impact: Industry alignment +18%</div>
+          </div>
+          <span class="action-badge high-badge">High Priority</span>
+        </div>
+        <div class="action-item medium">
+          <div class="action-icon">🟡</div>
+          <div class="action-content">
+            <div class="action-title">Cloud Fundamentals Course</div>
+            <div class="action-desc">AWS/Azure basics add karo curriculum mein. Online free resources available hain.</div>
+            <div class="action-impact">📈 Impact: Industry demand alignment +15%</div>
+          </div>
+          <span class="action-badge medium-badge">Medium</span>
+        </div>
+        <div class="action-item medium">
+          <div class="action-icon">🟡</div>
+          <div class="action-content">
+            <div class="action-title">Mock Interview Program</div>
+            <div class="action-desc">Weekly mock interviews organize karo. 68% students communication improve karni hai.</div>
+            <div class="action-impact">📈 Impact: Soft skills +20%</div>
+          </div>
+          <span class="action-badge medium-badge">Medium</span>
+        </div>
+      </div>
+      <button onclick="generateAIActionPlan()" class="btn-primary" style="margin-top:14px;padding:10px 20px;font-size:13px;width:100%">🤖 AI Se Updated Plan Lo</button>
+    </div>
+
+    <!-- Top Students -->
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:6px">🏆 Top Placement Ready Students</div>
+      <div style="font-size:13px;color:#718096;margin-bottom:14px">Highest overall readiness score</div>
+      <div id="topStudentsList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- Industry Collaboration Requests -->
+  <div class="card" style="margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:#1a1a2e">🏭 Industry Collaboration Requests</div>
+        <div style="font-size:13px;color:#718096">Companies jo students dhundh rahe hain</div>
+      </div>
+      <a href="/industry-portal" style="font-size:13px;color:#667eea;font-weight:600;text-decoration:none">Industry Portal →</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="collab-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div style="font-weight:700;font-size:14px;color:#1a1a2e">TCS Digital</div>
+          <span style="font-size:10px;background:#f0fff4;color:#276749;padding:2px 8px;border-radius:10px;font-weight:700">Active</span>
+        </div>
+        <div style="font-size:12px;color:#718096;margin-bottom:8px">50 Data Analyst Interns Chahiye</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+          <span class="skill-req-tag critical-tag">SQL Critical</span>
+          <span class="skill-req-tag high-tag">Power BI High</span>
+          <span class="skill-req-tag high-tag">Python High</span>
+        </div>
+        <div style="font-size:12px;color:#718096;margin-bottom:10px">Current Eligible: <strong style="color:#667eea">42 students</strong></div>
+        <button class="collab-btn" onclick="respondCollab('TCS Digital')">Respond →</button>
+      </div>
+      <div class="collab-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div style="font-weight:700;font-size:14px;color:#1a1a2e">Infosys BPM</div>
+          <span style="font-size:10px;background:#fffaf0;color:#c05621;padding:2px 8px;border-radius:10px;font-weight:700">Pending</span>
+        </div>
+        <div style="font-size:12px;color:#718096;margin-bottom:8px">30 Software Engineers Chahiye</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+          <span class="skill-req-tag critical-tag">Java Critical</span>
+          <span class="skill-req-tag high-tag">DSA High</span>
+          <span class="skill-req-tag medium-tag">MySQL Medium</span>
+        </div>
+        <div style="font-size:12px;color:#718096;margin-bottom:10px">Current Eligible: <strong style="color:#667eea">78 students</strong></div>
+        <button class="collab-btn" onclick="respondCollab('Infosys BPM')">Respond →</button>
+      </div>
+      <div class="collab-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div style="font-weight:700;font-size:14px;color:#1a1a2e">Wipro AI Lab</div>
+          <span style="font-size:10px;background:#faf5ff;color:#6b46c1;padding:2px 8px;border-radius:10px;font-weight:700">New</span>
+        </div>
+        <div style="font-size:12px;color:#718096;margin-bottom:8px">20 ML Engineers Chahiye</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+          <span class="skill-req-tag critical-tag">Python Critical</span>
+          <span class="skill-req-tag critical-tag">ML Critical</span>
+          <span class="skill-req-tag high-tag">TensorFlow High</span>
+        </div>
+        <div style="font-size:12px;color:#718096;margin-bottom:10px">Current Eligible: <strong style="color:#e53e3e">12 students</strong></div>
+        <button class="collab-btn" onclick="respondCollab('Wipro AI Lab')">Respond →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Curriculum Gap Summary -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:#1a1a2e">📚 Curriculum vs Industry Gap Summary</div>
+        <div style="font-size:13px;color:#718096">Current curriculum industry requirements se kitna aligned hai</div>
+      </div>
+      <a href="/industry-portal" style="font-size:13px;color:#667eea;font-weight:600;text-decoration:none">Full Analysis →</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+      <div class="curr-card aligned"><div class="curr-score">80%</div><div class="curr-subject">Python</div><div class="curr-status">✅ Aligned</div></div>
+      <div class="curr-card aligned"><div class="curr-score">75%</div><div class="curr-subject">Data Structures</div><div class="curr-status">✅ Aligned</div></div>
+      <div class="curr-card gap"><div class="curr-score">35%</div><div class="curr-subject">SQL Advanced</div><div class="curr-status">🔴 Critical Gap</div></div>
+      <div class="curr-card gap"><div class="curr-score">20%</div><div class="curr-subject">Power BI</div><div class="curr-status">🔴 Missing</div></div>
+      <div class="curr-card partial"><div class="curr-score">55%</div><div class="curr-subject">Cloud Computing</div><div class="curr-status">🟡 Partial</div></div>
+      <div class="curr-card gap"><div class="curr-score">15%</div><div class="curr-subject">Docker/DevOps</div><div class="curr-status">🔴 Missing</div></div>
+      <div class="curr-card partial"><div class="curr-score">60%</div><div class="curr-subject">Machine Learning</div><div class="curr-status">🟡 Needs Update</div></div>
+      <div class="curr-card gap"><div class="curr-score">10%</div><div class="curr-subject">Generative AI</div><div class="curr-status">🔴 Not in Curriculum</div></div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.col-stat-box{text-align:center;background:rgba(255,255,255,.12);padding:12px 16px;border-radius:12px;min-width:80px}
+.csb-num{font-size:24px;font-weight:800;color:white}
+.csb-lbl{font-size:10px;opacity:.75;color:white;margin-top:2px}
+.kpi-card{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-top:3px solid}
+.kpi-card.blue{border-color:#667eea}.kpi-card.green{border-color:#48bb78}
+.kpi-card.orange{border-color:#ed8936}.kpi-card.purple{border-color:#9f7aea}
+.kpi-card.red{border-color:#e53e3e}
+.kpi-icon{font-size:20px;margin-bottom:6px}
+.kpi-num{font-size:22px;font-weight:800;color:#1a1a2e;margin-bottom:4px}
+.kpi-lbl{font-size:11px;color:#718096;margin-bottom:4px}
+.kpi-trend{font-size:11px;font-weight:600;color:#48bb78}
+.heatmap-table{width:100%;border-collapse:collapse;font-size:12px}
+.heatmap-table th{background:#f7fafc;padding:10px 12px;text-align:center;font-size:11px;font-weight:700;color:#4a5568;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.heatmap-table td{padding:10px 12px;text-align:center;border-bottom:1px solid #f7fafc}
+.heatmap-table tr:hover td{background:#fafbff}
+.heatmap-cell{padding:4px 10px;border-radius:6px;font-weight:700;font-size:12px;display:inline-block}
+.hc-high{background:#f0fff4;color:#276749}
+.hc-mid{background:#fffaf0;color:#c05621}
+.hc-low{background:#fff5f5;color:#c53030}
+.action-item{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:10px;margin-bottom:10px}
+.action-item.critical{background:#fff5f5;border:1px solid #fed7d7}
+.action-item.high{background:#fffaf0;border:1px solid #feebc8}
+.action-item.medium{background:#f7fafc;border:1px solid #e2e8f0}
+.action-icon{font-size:20px;flex-shrink:0;margin-top:2px}
+.action-content{flex:1}
+.action-title{font-size:13px;font-weight:700;color:#1a1a2e;margin-bottom:4px}
+.action-desc{font-size:12px;color:#718096;margin-bottom:4px;line-height:1.5}
+.action-impact{font-size:11px;color:#667eea;font-weight:600}
+.action-badge{font-size:10px;padding:3px 8px;border-radius:10px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.urgent{background:#fff5f5;color:#c53030}
+.high-badge{background:#fffaf0;color:#c05621}
+.medium-badge{background:#f7fafc;color:#4a5568}
+.student-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f7fafc;font-size:13px}
+.collab-card{background:#f8faff;border-radius:12px;padding:16px;border:1px solid #f0f4ff}
+.skill-req-tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.critical-tag{background:#fff5f5;color:#c53030}
+.high-tag{background:#fffaf0;color:#c05621}
+.medium-tag{background:#f0fff4;color:#276749}
+.collab-btn{width:100%;padding:8px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.curr-card{background:#f8faff;border-radius:10px;padding:14px;text-align:center;border:1px solid}
+.curr-card.aligned{border-color:#c6f6d5;background:#f0fff4}
+.curr-card.gap{border-color:#fed7d7;background:#fff5f5}
+.curr-card.partial{border-color:#feebc8;background:#fffaf0}
+.curr-score{font-size:22px;font-weight:800;color:#1a1a2e;margin-bottom:4px}
+.curr-subject{font-size:12px;font-weight:600;color:#4a5568;margin-bottom:4px}
+.curr-status{font-size:11px;color:#718096}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+// Load stats from DB
+async function loadStats() {
+  try {
+    const res = await fetch('/stats');
+    const d   = await res.json();
+    document.getElementById('csb1').querySelector('.csb-num').textContent = (d.total_students||0).toLocaleString('en-IN');
+    document.getElementById('csb2').querySelector('.csb-num').textContent = Math.round((d.total_students||0)*0.35).toLocaleString('en-IN');
+    document.getElementById('csb3').querySelector('.csb-num').textContent = (d.first_gen_students||0).toLocaleString('en-IN');
+    document.getElementById('csb4').querySelector('.csb-num').textContent = '7.4';
+  } catch(e) {}
+}
+
+// Branch heatmap
+const branches = [
+  {name:'CSE',     python:80, sql:62, powerbi:40, ml:72, cloud:45, comm:70, score:85},
+  {name:'AIML',    python:85, sql:65, powerbi:35, ml:88, cloud:50, comm:68, score:82},
+  {name:'IT',      python:75, sql:72, powerbi:55, ml:60, cloud:42, comm:72, score:76},
+  {name:'ECE',     python:55, sql:40, powerbi:20, ml:45, cloud:30, comm:65, score:58},
+  {name:'Mech',    python:30, sql:25, powerbi:15, ml:22, cloud:18, comm:60, score:42},
+  {name:'Civil',   python:28, sql:22, powerbi:12, ml:18, cloud:15, comm:58, score:38},
+  {name:'B.Com',   python:40, sql:55, powerbi:60, ml:30, cloud:25, comm:80, score:62},
+];
+
+function getHeatClass(val) { return val >= 70 ? 'hc-high' : val >= 45 ? 'hc-mid' : 'hc-low'; }
+
+document.getElementById('heatmapBody').innerHTML = branches.map(b => `
+  <tr>
+    <td style="font-weight:700;color:#1a1a2e;text-align:left">${b.name}</td>
+    <td><span class="heatmap-cell ${getHeatClass(b.python)}">${b.python}%</span></td>
+    <td><span class="heatmap-cell ${getHeatClass(b.sql)}">${b.sql}%</span></td>
+    <td><span class="heatmap-cell ${getHeatClass(b.powerbi)}">${b.powerbi}%</span></td>
+    <td><span class="heatmap-cell ${getHeatClass(b.ml)}">${b.ml}%</span></td>
+    <td><span class="heatmap-cell ${getHeatClass(b.cloud)}">${b.cloud}%</span></td>
+    <td><span class="heatmap-cell ${getHeatClass(b.comm)}">${b.comm}%</span></td>
+    <td><span class="heatmap-cell ${getHeatClass(b.score)}" style="font-size:13px">${b.score}%</span></td>
+  </tr>`).join('');
+
+// Placement readiness doughnut
+const gaugeCtx = document.getElementById('gaugeChart').getContext('2d');
+new Chart(gaugeCtx, {
+  type:'doughnut',
+  data:{
+    datasets:[{
+      data:[72,28],
+      backgroundColor:['#667eea','#f0f4ff'],
+      borderWidth:0,
+      circumference:180,
+      rotation:270,
+    }]
+  },
+  options:{plugins:{legend:{display:false},tooltip:{enabled:false}},cutout:'75%'}
+});
+
+// Industry demand vs student skills
+const dvCtx = document.getElementById('demandVsSkillChart').getContext('2d');
+new Chart(dvCtx, {
+  type:'bar',
+  data:{
+    labels:['Python','SQL','Power BI','ML','Cloud','Docker'],
+    datasets:[
+      {label:'Industry Need',data:[90,85,78,72,70,60],backgroundColor:'rgba(229,62,62,.7)',borderRadius:4},
+      {label:'Student Skill',data:[72,45,28,58,35,22],backgroundColor:'rgba(102,126,234,.7)',borderRadius:4},
+    ]
+  },
+  options:{
+    plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+    scales:{y:{ticks:{callback:v=>v+'%'},max:100}}
+  }
+});
+
+// Category chart
+const catCtx = document.getElementById('categoryChart').getContext('2d');
+new Chart(catCtx, {
+  type:'doughnut',
+  data:{
+    labels:['General','OBC','SC','ST','EWS'],
+    datasets:[{data:[30,30,20,10,10],backgroundColor:['#667eea','#48bb78','#ed8936','#e53e3e','#9f7aea'],borderWidth:0}]
+  },
+  options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}
+});
+
+// Trend chart
+const tCtx = document.getElementById('trendChart').getContext('2d');
+new Chart(tCtx, {
+  type:'line',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets:[
+      {label:'Placement Ready',data:[58,62,65,68,70,72],borderColor:'#667eea',backgroundColor:'rgba(102,126,234,.1)',fill:true,tension:.4},
+      {label:'Internship Ready',data:[42,46,50,54,56,58],borderColor:'#48bb78',backgroundColor:'rgba(72,187,120,.1)',fill:true,tension:.4},
+    ]
+  },
+  options:{
+    plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+    scales:{y:{ticks:{callback:v=>v+'%'},max:100}}
+  }
+});
+
+// Load top students
+async function loadTopStudents() {
+  try {
+    const res = await fetch('/students?per_page=6');
+    const d   = await res.json();
+    document.getElementById('topStudentsList').innerHTML = (d.data||[]).map((s,i) => {
+      const score = Math.round(65 + Math.random()*30);
+      const color = score >= 85 ? '#276749' : score >= 70 ? '#c05621' : '#718096';
+      return `<div class="student-row">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${(s.full_name||'S').charAt(0)}</div>
+          <div>
+            <div style="font-weight:600;color:#1a1a2e;font-size:13px">${s.full_name||'Student'}</div>
+            <div style="font-size:11px;color:#a0aec0">${s.current_degree||'B.Tech'} • CGPA: ${s.current_cgpa||'N/A'}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${s.is_first_gen_college?'<span style="font-size:10px;background:#faf5ff;color:#6b46c1;padding:1px 6px;border-radius:8px">⭐FG</span>':''}
+          <div style="text-align:right">
+            <div style="font-size:14px;font-weight:800;color:${color}">${score}%</div>
+            <div style="font-size:10px;color:#a0aec0">Ready</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { document.getElementById('topStudentsList').innerHTML = '<p style="color:#a0aec0;text-align:center;padding:20px">Loading failed</p>'; }
+}
+
+async function generateAIActionPlan() {
+  const btn = event.target;
+  btn.textContent = '⏳ AI Analyzing...'; btn.disabled = true;
+  try {
+    const res = await fetch('/api/chatbot/message', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${getToken()}`},
+      body: JSON.stringify({
+        message:`As college placement cell head, give 4 specific action items to improve placement readiness from 72% to 85%. Key gaps: SQL (45% vs 85% needed), Power BI (28% vs 78% needed), Cloud (35% vs 70% needed). Format as numbered list with timeline and expected impact.`,
+        history:[], student_name:'College Admin'
+      })
+    });
+    const data = await res.json();
+    document.getElementById('actionPlan').innerHTML = `<div style="font-size:13px;color:#4a5568;line-height:1.8;background:#f7fafc;padding:16px;border-radius:10px;border-left:4px solid #667eea">${(data.reply||'').replace(/\n/g,'<br/>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`;
+  } catch(e) {}
+  btn.textContent = '🤖 AI Se Updated Plan Lo'; btn.disabled = false;
+}
+
+function respondCollab(company) {
+  alert(`✅ Response sent to ${company}!\n\nAI automatically best-matched students ki list generate kar raha hai.\n\nStudents ko notification milegi!`);
+}
+
+loadStats();
+loadTopStudents();
+</script>
+</body>
+</html>

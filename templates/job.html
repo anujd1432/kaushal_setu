@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jobs — KaushalSetu AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🎯</span> KaushalSetu AI</div>
+  <div class="nav-links">
+    <a href="/dashboard">🏠 Home</a>
+    <a href="/internships-page">💼 Internships</a>
+    <a href="/careers-page">🚀 Careers</a>
+    <a href="/scholarships-page">🎓 Scholarships</a>
+    <a href="/assessment">🎯 Assessment</a>
+    <a href="/community">💬 Community</a>
+    <a href="/chatbot">🤖 AI Chat</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar" id="avatarText">S</div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <div class="page-title">💼 Job Recommendations</div>
+  <div class="page-sub">AI se personalized job matches — aapki skills aur career goals ke basis pe!</div>
+
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+    <div class="j-stat blue"><div style="font-size:26px;font-weight:700">10,000+</div><div style="font-size:12px;opacity:.8">Jobs Available</div></div>
+    <div class="j-stat green"><div style="font-size:26px;font-weight:700">500+</div><div style="font-size:12px;opacity:.8">Companies Hiring</div></div>
+    <div class="j-stat orange"><div style="font-size:26px;font-weight:700">Fresh</div><div style="font-size:12px;opacity:.8">Entry Level Jobs</div></div>
+    <div class="j-stat purple"><div style="font-size:26px;font-weight:700">Free</div><div style="font-size:12px;opacity:.8">Application Process</div></div>
+  </div>
+
+  <!-- AI Match Banner -->
+  <div class="ai-match-banner" id="aiBanner">
+    <div>
+      <div style="font-size:13px;opacity:.8;margin-bottom:6px">🤖 AI Job Matching</div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">Aapke liye Best Jobs!</h3>
+      <p style="font-size:13px;opacity:.85">Skills aur assessment ke basis pe personalized matches</p>
+    </div>
+    <button onclick="getAIRecommendations()" class="ai-match-btn" id="aiMatchBtn">
+      🤖 AI Recommendations Lo
+    </button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:280px 1fr;gap:24px">
+
+    <!-- Left Filters -->
+    <div>
+      <div class="filter-card">
+        <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:14px">🔍 Filters</div>
+
+        <div class="filter-section">
+          <label class="filter-label">Search</label>
+          <input id="jobSearch" class="filter-input" placeholder="Role, company, skill..." oninput="renderJobs()"/>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Job Type</label>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label class="check-label"><input type="checkbox" id="ft-fulltime" onchange="renderJobs()" checked/> Full Time</label>
+            <label class="check-label"><input type="checkbox" id="ft-parttime" onchange="renderJobs()"/> Part Time</label>
+            <label class="check-label"><input type="checkbox" id="ft-remote" onchange="renderJobs()"/> Remote</label>
+            <label class="check-label"><input type="checkbox" id="ft-hybrid" onchange="renderJobs()"/> Hybrid</label>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Domain</label>
+          <select id="domainFilter" class="filter-select" onchange="renderJobs()">
+            <option value="">All Domains</option>
+            <option>IT/Software</option>
+            <option>Data Science</option>
+            <option>Marketing</option>
+            <option>Finance</option>
+            <option>Healthcare</option>
+            <option>Government</option>
+            <option>Education</option>
+            <option>Engineering</option>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Experience Level</label>
+          <select id="expFilter" class="filter-select" onchange="renderJobs()">
+            <option value="">All Levels</option>
+            <option value="fresher">Fresher (0-1 yr)</option>
+            <option value="junior">Junior (1-3 yrs)</option>
+            <option value="mid">Mid (3-5 yrs)</option>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Salary Range (LPA)</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="salMin" type="number" placeholder="Min" class="filter-input" style="width:80px" oninput="renderJobs()"/>
+            <span style="color:#a0aec0">—</span>
+            <input id="salMax" type="number" placeholder="Max" class="filter-input" style="width:80px" oninput="renderJobs()"/>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Location</label>
+          <select id="locationFilter" class="filter-select" onchange="renderJobs()">
+            <option value="">All India</option>
+            <option>Bangalore</option>
+            <option>Mumbai</option>
+            <option>Delhi/NCR</option>
+            <option>Hyderabad</option>
+            <option>Chennai</option>
+            <option>Pune</option>
+            <option>Remote</option>
+          </select>
+        </div>
+
+        <button onclick="resetFilters()" style="width:100%;padding:9px;background:#f7fafc;border:2px solid #e2e8f0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:#718096;margin-top:8px">Reset Filters</button>
+      </div>
+
+      <!-- Saved Jobs -->
+      <div class="filter-card" style="margin-top:16px">
+        <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:10px">🔖 Saved Jobs (<span id="savedCount">0</span>)</div>
+        <div id="savedJobsList" style="font-size:12px;color:#a0aec0">Koi saved job nahi</div>
+      </div>
+    </div>
+
+    <!-- Right Jobs List -->
+    <div>
+      <!-- Sort Bar -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:14px;color:#718096"><span id="jobCount">0</span> jobs found</div>
+        <select id="sortJobs" class="filter-select" onchange="renderJobs()" style="width:auto">
+          <option value="match">🎯 Best Match</option>
+          <option value="new">🕐 Newest</option>
+          <option value="salary">💰 Highest Salary</option>
+        </select>
+      </div>
+
+      <!-- Job Cards -->
+      <div id="jobsList"></div>
+
+      <!-- Load More -->
+      <div style="text-align:center;margin-top:20px">
+        <button id="loadMoreBtn" onclick="loadMore()" class="load-more-btn">Load More Jobs</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Job Detail Modal -->
+<div id="jobModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:28px;max-width:620px;width:90%;max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+      <div id="jm-company-badge"></div>
+      <button onclick="closeJobModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#a0aec0">✕</button>
+    </div>
+    <div id="jm-content"></div>
+  </div>
+</div>
+
+<style>
+.j-stat{border-radius:14px;padding:18px 20px;color:white;text-align:center}
+.j-stat.blue{background:linear-gradient(135deg,#667eea,#764ba2)}
+.j-stat.green{background:linear-gradient(135deg,#48bb78,#38a169)}
+.j-stat.orange{background:linear-gradient(135deg,#ed8936,#dd6b20)}
+.j-stat.purple{background:linear-gradient(135deg,#9f7aea,#805ad5)}
+.ai-match-banner{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:14px;padding:24px 28px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;color:white}
+.ai-match-btn{padding:12px 24px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+.ai-match-btn:hover{opacity:.9;transform:translateY(-1px)}
+.filter-card{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.filter-section{margin-bottom:16px;border-bottom:1px solid #f7fafc;padding-bottom:14px}
+.filter-section:last-of-type{border-bottom:none;margin-bottom:8px}
+.filter-label{display:block;font-size:11px;font-weight:700;color:#4a5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.filter-input{width:100%;padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;box-sizing:border-box}
+.filter-input:focus{border-color:#667eea}
+.filter-select{width:100%;padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;cursor:pointer}
+.check-label{display:flex;align-items:center;gap:8px;font-size:13px;color:#4a5568;cursor:pointer}
+.check-label input{accent-color:#667eea}
+.job-card{background:white;border-radius:14px;padding:20px;margin-bottom:14px;border:1px solid #f0f4ff;transition:.2s;position:relative}
+.job-card:hover{border-color:#667eea;box-shadow:0 4px 16px rgba(0,0,0,.08);transform:translateY(-1px)}
+.job-company-logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.job-title{font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:2px;cursor:pointer}
+.job-title:hover{color:#667eea}
+.job-company{font-size:13px;color:#718096}
+.job-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.jtag{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:500}
+.jtag-blue{background:#ebf8ff;color:#2c5282}
+.jtag-green{background:#f0fff4;color:#276749}
+.jtag-orange{background:#fffaf0;color:#c05621}
+.jtag-purple{background:#faf5ff;color:#6b46c1}
+.jtag-gray{background:#f7fafc;color:#4a5568}
+.match-score{position:absolute;top:16px;right:16px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px}
+.match-high{background:#f0fff4;color:#276749}
+.match-med{background:#fffaf0;color:#c05621}
+.apply-btn{padding:9px 20px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.apply-btn:hover{opacity:.9}
+.save-btn{padding:9px 14px;background:white;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;cursor:pointer;transition:.2s}
+.save-btn:hover{border-color:#667eea;color:#667eea}
+.save-btn.saved{background:#f0f4ff;border-color:#667eea;color:#667eea}
+.load-more-btn{padding:12px 32px;background:#f0f4ff;color:#667eea;border:2px solid #667eea;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+.load-more-btn:hover{background:#667eea;color:white}
+.new-badge{position:absolute;top:16px;left:20px;font-size:10px;background:#667eea;color:white;padding:2px 8px;border-radius:10px;font-weight:700}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+const token = getToken();
+if (!token) window.location.href = '/login';
+const s = getStudent();
+if (s) document.getElementById('avatarText').textContent = (s.full_name||'S').charAt(0).toUpperCase();
+
+let savedJobs = JSON.parse(localStorage.getItem('savedJobs')||'[]');
+let visibleCount = 10;
+let currentJobs = [];
+
+// Job Data
+const allJobs = [
+  {id:1,title:'Software Engineer',company:'TCS',logo:'TC',domain:'IT/Software',type:'Full Time',mode:'Hybrid',location:'Bangalore',exp:'Fresher',salary_min:4,salary_max:7,skills:['Java','Python','SQL','Git'],posted:'2 days ago',desc:'Join TCS as a Software Engineer. Work on enterprise-level projects with latest technologies.',match:92,new:true},
+  {id:2,title:'Data Analyst',company:'Infosys',logo:'IN',domain:'Data Science',type:'Full Time',mode:'Hybrid',location:'Pune',exp:'Fresher',salary_min:4,salary_max:6,skills:['Python','SQL','Excel','Tableau'],posted:'1 day ago',desc:'Analyze business data and create insights. Work with cross-functional teams.',match:88,new:true},
+  {id:3,title:'Junior Web Developer',company:'Wipro',logo:'WI',domain:'IT/Software',type:'Full Time',mode:'On-site',location:'Hyderabad',exp:'Fresher',salary_min:3.5,salary_max:6,skills:['HTML','CSS','JavaScript','React'],posted:'3 days ago',desc:'Build responsive web applications. Work in agile environment.',match:85,new:false},
+  {id:4,title:'Digital Marketing Executive',company:'Nykaa',logo:'NY',domain:'Marketing',type:'Full Time',mode:'Hybrid',location:'Mumbai',exp:'Fresher',salary_min:3,salary_max:5,skills:['SEO','Social Media','Content','Analytics'],posted:'Today',desc:'Manage digital marketing campaigns. Create engaging content for social media.',match:75,new:true},
+  {id:5,title:'Financial Analyst',company:'HDFC Bank',logo:'HD',domain:'Finance',type:'Full Time',mode:'On-site',location:'Mumbai',exp:'Fresher',salary_min:5,salary_max:8,skills:['Excel','Finance','Accounting','Analysis'],posted:'4 days ago',desc:'Analyze financial data. Prepare reports and presentations for management.',match:70,new:false},
+  {id:6,title:'Machine Learning Engineer',company:'Flipkart',logo:'FL',domain:'Data Science',type:'Full Time',mode:'Hybrid',location:'Bangalore',exp:'Junior',salary_min:8,salary_max:15,skills:['Python','ML','TensorFlow','SQL'],posted:'Today',desc:'Build and deploy ML models at scale. Work on recommendation systems.',match:80,new:true},
+  {id:7,title:'Backend Developer',company:'Razorpay',logo:'RA',domain:'IT/Software',type:'Full Time',mode:'Remote',location:'Remote',exp:'Junior',salary_min:10,salary_max:18,skills:['Node.js','Python','MongoDB','AWS'],posted:'2 days ago',desc:'Build scalable payment systems. Work with distributed systems.',match:78,new:false},
+  {id:8,title:'Content Writer',company:'BYJU\'S',logo:'BY',domain:'Education',type:'Full Time',mode:'Hybrid',location:'Bangalore',exp:'Fresher',salary_min:3,salary_max:5,skills:['Writing','Research','SEO','Communication'],posted:'1 day ago',desc:'Create educational content. Write articles, blogs and study materials.',match:65,new:false},
+  {id:9,title:'HR Executive',company:'Cognizant',logo:'CO',domain:'IT/Software',type:'Full Time',mode:'On-site',location:'Chennai',exp:'Fresher',salary_min:3.5,salary_max:5.5,skills:['Communication','HR','Excel','Recruitment'],posted:'5 days ago',desc:'Manage recruitment process. Onboard new employees. Maintain HR records.',match:60,new:false},
+  {id:10,title:'Cloud Engineer',company:'IBM India',logo:'IB',domain:'IT/Software',type:'Full Time',mode:'Hybrid',location:'Delhi/NCR',exp:'Junior',salary_min:8,salary_max:14,skills:['AWS','Azure','Docker','Linux'],posted:'3 days ago',desc:'Design and implement cloud solutions. Work on migration projects.',match:82,new:false},
+  {id:11,title:'Product Manager',company:'OYO',logo:'OY',domain:'IT/Software',type:'Full Time',mode:'Hybrid',location:'Gurgaon',exp:'Junior',salary_min:12,salary_max:20,skills:['Product','Analytics','Communication','Strategy'],posted:'Today',desc:'Define product roadmap. Work with engineering and design teams.',match:72,new:true},
+  {id:12,title:'Civil Engineer',company:'L&T',logo:'LT',domain:'Engineering',type:'Full Time',mode:'On-site',location:'Mumbai',exp:'Fresher',salary_min:4,salary_max:7,skills:['AutoCAD','Civil','Project Management','MS Office'],posted:'6 days ago',desc:'Work on construction projects. Manage site operations.',match:68,new:false},
+  {id:13,title:'Cybersecurity Analyst',company:'HCL Tech',logo:'HC',domain:'IT/Software',type:'Full Time',mode:'Hybrid',location:'Noida',exp:'Junior',salary_min:7,salary_max:12,skills:['Security','Networking','Linux','Python'],posted:'2 days ago',desc:'Monitor security threats. Implement security protocols.',match:76,new:false},
+  {id:14,title:'Business Analyst',company:'Accenture',logo:'AC',domain:'IT/Software',type:'Full Time',mode:'Hybrid',location:'Bangalore',exp:'Fresher',salary_min:5,salary_max:9,skills:['Excel','SQL','Communication','Analysis'],posted:'1 day ago',desc:'Bridge gap between business and IT. Gather requirements.',match:83,new:true},
+  {id:15,title:'DevOps Engineer',company:'Capgemini',logo:'CA',domain:'IT/Software',type:'Full Time',mode:'Hybrid',location:'Pune',exp:'Junior',salary_min:8,salary_max:15,skills:['Docker','Kubernetes','CI/CD','Linux'],posted:'Today',desc:'Automate deployment pipelines. Manage infrastructure.',match:79,new:true},
+];
+
+function renderJobs() {
+  const search   = document.getElementById('jobSearch').value.toLowerCase();
+  const domain   = document.getElementById('domainFilter').value;
+  const expLevel = document.getElementById('expFilter').value;
+  const location = document.getElementById('locationFilter').value;
+  const salMin   = parseFloat(document.getElementById('salMin').value) || 0;
+  const salMax   = parseFloat(document.getElementById('salMax').value) || 999;
+  const sort     = document.getElementById('sortJobs').value;
+
+  const ftFull   = document.getElementById('ft-fulltime').checked;
+  const ftPart   = document.getElementById('ft-parttime').checked;
+  const ftRemote = document.getElementById('ft-remote').checked;
+  const ftHybrid = document.getElementById('ft-hybrid').checked;
+
+  let filtered = allJobs.filter(j => {
+    const matchSearch   = !search || j.title.toLowerCase().includes(search) || j.company.toLowerCase().includes(search) || j.skills.some(s => s.toLowerCase().includes(search));
+    const matchDomain   = !domain || j.domain === domain;
+    const matchExp      = !expLevel || j.exp.toLowerCase().includes(expLevel);
+    const matchLocation = !location || j.location === location;
+    const matchSalary   = j.salary_min >= salMin && j.salary_max <= (salMax || 999);
+    const matchType     = (ftFull && j.type==='Full Time') || (ftPart && j.type==='Part Time') || (ftRemote && j.mode==='Remote') || (ftHybrid && j.mode==='Hybrid') || (!ftFull && !ftPart && !ftRemote && !ftHybrid);
+    return matchSearch && matchDomain && matchExp && matchLocation && matchSalary && matchType;
+  });
+
+  if (sort === 'salary') filtered.sort((a,b) => b.salary_max - a.salary_max);
+  else if (sort === 'match') filtered.sort((a,b) => b.match - a.match);
+  else filtered.sort((a,b) => a.id > b.id ? -1 : 1);
+
+  currentJobs = filtered;
+  document.getElementById('jobCount').textContent = filtered.length;
+
+  const visible = filtered.slice(0, visibleCount);
+  document.getElementById('loadMoreBtn').style.display = filtered.length > visibleCount ? 'inline-block' : 'none';
+
+  if (!visible.length) {
+    document.getElementById('jobsList').innerHTML = `
+      <div style="text-align:center;padding:60px;color:#a0aec0;background:white;border-radius:14px">
+        <div style="font-size:48px;margin-bottom:12px">😕</div>
+        <div style="font-size:16px;font-weight:600">Koi job nahi mili</div>
+        <div style="font-size:13px;margin-top:8px">Filters change karo</div>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('jobsList').innerHTML = visible.map(j => {
+    const isSaved = savedJobs.includes(j.id);
+    const matchClass = j.match >= 80 ? 'match-high' : 'match-med';
+    return `
+    <div class="job-card">
+      ${j.new ? '<span class="new-badge">🆕 New</span>' : ''}
+      <span class="match-score ${matchClass}">🎯 ${j.match}% Match</span>
+      <div style="display:flex;gap:14px;align-items:flex-start;margin-top:${j.new?'20px':'0'}">
+        <div class="job-company-logo">${j.logo}</div>
+        <div style="flex:1">
+          <div class="job-title" onclick="viewJob(${j.id})">${j.title}</div>
+          <div class="job-company">${j.company} • ${j.location}</div>
+          <div class="job-tags">
+            <span class="jtag jtag-blue">${j.type}</span>
+            <span class="jtag jtag-green">${j.mode}</span>
+            <span class="jtag jtag-orange">💰 ₹${j.salary_min}-${j.salary_max} LPA</span>
+            <span class="jtag jtag-purple">${j.exp}</span>
+            <span class="jtag jtag-gray">🕐 ${j.posted}</span>
+          </div>
+          <div style="font-size:12px;color:#718096;margin-bottom:10px">${j.desc.substring(0,80)}...</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px">
+            ${j.skills.map(sk=>`<span style="font-size:11px;background:#f0f4ff;color:#667eea;padding:2px 8px;border-radius:10px">${sk}</span>`).join('')}
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="apply-btn" onclick="applyJob(${j.id},'${j.title}','${j.company}')">Apply Now →</button>
+            <button class="save-btn ${isSaved?'saved':''}" onclick="toggleSave(${j.id},this)">${isSaved?'🔖 Saved':'🔖 Save'}</button>
+            <button onclick="viewJob(${j.id})" style="background:none;border:none;color:#667eea;font-size:13px;cursor:pointer;font-weight:600">View Details →</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateSavedJobs();
+}
+
+function loadMore() {
+  visibleCount += 5;
+  renderJobs();
+}
+
+function resetFilters() {
+  document.getElementById('jobSearch').value = '';
+  document.getElementById('domainFilter').value = '';
+  document.getElementById('expFilter').value = '';
+  document.getElementById('locationFilter').value = '';
+  document.getElementById('salMin').value = '';
+  document.getElementById('salMax').value = '';
+  document.getElementById('ft-fulltime').checked = true;
+  document.getElementById('ft-parttime').checked = false;
+  document.getElementById('ft-remote').checked = false;
+  document.getElementById('ft-hybrid').checked = false;
+  visibleCount = 10;
+  renderJobs();
+}
+
+function toggleSave(id, btn) {
+  if (savedJobs.includes(id)) {
+    savedJobs = savedJobs.filter(j => j !== id);
+    btn.className = 'save-btn';
+    btn.textContent = '🔖 Save';
+  } else {
+    savedJobs.push(id);
+    btn.className = 'save-btn saved';
+    btn.textContent = '🔖 Saved';
+  }
+  localStorage.setItem('savedJobs', JSON.stringify(savedJobs));
+  updateSavedJobs();
+}
+
+function updateSavedJobs() {
+  document.getElementById('savedCount').textContent = savedJobs.length;
+  const saved = allJobs.filter(j => savedJobs.includes(j.id));
+  document.getElementById('savedJobsList').innerHTML = saved.length ?
+    saved.map(j=>`<div style="padding:6px 0;border-bottom:1px solid #f7fafc;font-size:12px"><div style="font-weight:600;color:#1a1a2e">${j.title}</div><div style="color:#a0aec0">${j.company}</div></div>`).join('') :
+    '<div style="font-size:12px;color:#a0aec0">Koi saved job nahi</div>';
+}
+
+function viewJob(id) {
+  const j = allJobs.find(job => job.id === id);
+  if (!j) return;
+  document.getElementById('jm-company-badge').innerHTML = `<span style="font-size:12px;background:#f0f4ff;color:#667eea;padding:4px 12px;border-radius:10px;font-weight:600">${j.domain}</span>`;
+  document.getElementById('jm-content').innerHTML = `
+    <div style="display:flex;gap:14px;margin-bottom:20px">
+      <div class="job-company-logo" style="width:56px;height:56px;font-size:20px">${j.logo}</div>
+      <div>
+        <div style="font-size:20px;font-weight:700;color:#1a1a2e">${j.title}</div>
+        <div style="font-size:14px;color:#718096">${j.company} • ${j.location}</div>
+        <div style="font-size:13px;color:#48bb78;font-weight:600;margin-top:4px">🎯 ${j.match}% Match</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+      <div style="background:#f7fafc;padding:12px;border-radius:10px"><div style="font-size:11px;color:#a0aec0;margin-bottom:4px">SALARY</div><div style="font-size:15px;font-weight:700;color:#276749">₹${j.salary_min}-${j.salary_max} LPA</div></div>
+      <div style="background:#f7fafc;padding:12px;border-radius:10px"><div style="font-size:11px;color:#a0aec0;margin-bottom:4px">TYPE</div><div style="font-size:15px;font-weight:700;color:#1a1a2e">${j.type} • ${j.mode}</div></div>
+      <div style="background:#f7fafc;padding:12px;border-radius:10px"><div style="font-size:11px;color:#a0aec0;margin-bottom:4px">EXPERIENCE</div><div style="font-size:15px;font-weight:700;color:#1a1a2e">${j.exp}</div></div>
+      <div style="background:#f7fafc;padding:12px;border-radius:10px"><div style="font-size:11px;color:#a0aec0;margin-bottom:4px">POSTED</div><div style="font-size:15px;font-weight:700;color:#1a1a2e">${j.posted}</div></div>
+    </div>
+    <div style="margin-bottom:16px"><div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:8px">📋 Job Description</div><div style="font-size:13px;color:#4a5568;line-height:1.7;background:#f7fafc;padding:14px;border-radius:10px">${j.desc}</div></div>
+    <div style="margin-bottom:20px"><div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:8px">⚡ Required Skills</div><div style="display:flex;flex-wrap:wrap;gap:8px">${j.skills.map(sk=>`<span style="background:#f0f4ff;color:#667eea;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600">${sk}</span>`).join('')}</div></div>
+    <div style="display:flex;gap:12px">
+      <button class="apply-btn" onclick="applyJob(${j.id},'${j.title}','${j.company}');closeJobModal()" style="flex:1;padding:12px">✅ Apply Now</button>
+      <button onclick="closeJobModal()" style="padding:12px 20px;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;background:white;font-size:14px">Close</button>
+    </div>`;
+  document.getElementById('jobModal').style.display = 'flex';
+}
+
+function closeJobModal() { document.getElementById('jobModal').style.display = 'none'; }
+
+function applyJob(id, title, company) {
+  const applications = JSON.parse(localStorage.getItem('jobApplications')||'[]');
+  const exists = applications.find(a => a.id === id);
+  if (exists) { alert(`Already applied for ${title} at ${company}!`); return; }
+  applications.push({id, title, company, status:'Applied', date: new Date().toLocaleDateString('en-IN')});
+  localStorage.setItem('jobApplications', JSON.stringify(applications));
+  alert(`✅ Application submitted!\n\nJob: ${title}\nCompany: ${company}\n\nStatus: Under Review\n\nReal job portals: Naukri, LinkedIn, Indeed, Glassdoor`);
+}
+
+async function getAIRecommendations() {
+  const btn = document.getElementById('aiMatchBtn');
+  btn.textContent = '⏳ Analyzing...'; btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/chatbot/message', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({
+        message:`Suggest top 3 entry-level jobs for a student with these details:
+Name: ${s?.full_name||'Student'}
+Degree: ${s?.current_degree||'B.Tech'}
+CGPA: ${s?.current_cgpa||'7.5'}
+City: ${s?.city||'India'}
+Category: ${s?.category||'General'}
+Give specific job titles, companies, salary range, and why it matches. Keep it concise.`,
+        history:[], student_name: s?.full_name||'Student'
+      })
+    });
+    const data = await res.json();
+    document.getElementById('aiBanner').innerHTML = `
+      <div style="flex:1">
+        <div style="font-size:13px;opacity:.8;margin-bottom:6px">🤖 AI Recommendations for ${s?.full_name||'You'}</div>
+        <div style="font-size:13px;line-height:1.7;white-space:pre-wrap">${data.reply||'Based on your profile, check IT sector jobs!'}</div>
+      </div>
+      <button onclick="location.reload()" style="padding:10px 16px;background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3);border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap;margin-left:16px">🔄 Refresh</button>`;
+  } catch(e) {
+    btn.textContent = '🤖 AI Recommendations Lo'; btn.disabled = false;
+  }
+}
+
+renderJobs();
+</script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — KaushalSetu AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🎯</span> KaushalSetu AI</div>
+  <div class="nav-links">
+    <a href="/dashboard" class="active">🏠 Home</a>
+    <a href="/chatbot">🤖 AI Chat</a>
+    <a href="/progress">📊 Progress</a>
+    <a href="/notifications">🔔 Alerts</a>
+    <a href="/admin">🛡️ Admin</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar" id="avatarText">S</div>
+    <span id="navName" style="font-size:14px;font-weight:600;color:#4a5568;margin-right:8px"></span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+    <div class="banner-glow banner-glow1"></div>
+    <div class="banner-glow banner-glow2"></div>
+    <div style="position:relative;z-index:1">
+      <h1 id="welcomeText">Namaste! 👋</h1>
+      <p id="welcomeSub">Aao apna career aage badhao</p>
+    </div>
+    <div style="display:flex;gap:16px;position:relative;z-index:1">
+      <div class="banner-stat"><div style="font-size:26px;font-weight:700" id="b1">—</div><div style="font-size:12px;opacity:.8">Internships</div></div>
+      <div class="banner-stat"><div style="font-size:26px;font-weight:700" id="b2">—</div><div style="font-size:12px;opacity:.8">Scholarships</div></div>
+      <div class="banner-stat"><div style="font-size:26px;font-weight:700" id="b3">—</div><div style="font-size:12px;opacity:.8">Careers</div></div>
+    </div>
+  </div>
+
+  <!-- Section 1: Explore -->
+  <div class="section-label" style="border-left-color:#2f6fed">🔍 Explore Karo</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px">
+    <a href="/internships-page" class="action-card blue-card">
+      <div class="action-icon">💼</div>
+      <div class="action-title">Internships</div>
+      <div class="action-sub" id="ac1">5,000+ available</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/careers-page" class="action-card orange-card">
+      <div class="action-icon">🚀</div>
+      <div class="action-title">Careers</div>
+      <div class="action-sub" id="ac2">500+ career paths</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/scholarships-page" class="action-card green-card">
+      <div class="action-icon">🎓</div>
+      <div class="action-title">Scholarships</div>
+      <div class="action-sub" id="ac3">2,000+ available</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/jobs" class="action-card purple-card">
+      <div class="action-icon">🏢</div>
+      <div class="action-title">Jobs</div>
+      <div class="action-sub">10,000+ listings</div>
+      <div class="action-arrow">→</div>
+    </a>
+  </div>
+
+  <!-- Section 2: AI Tools -->
+  <div class="section-label" style="border-left-color:#7c5cbf">🤖 AI Powered Tools</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px">
+    <a href="/assessment" class="action-card" style="background:linear-gradient(135deg,#faf5ff,#e9d8fd);border:1px solid #e9d8fd">
+      <div class="action-icon">🎯</div>
+      <div class="action-title">AI Assessment</div>
+      <div class="action-sub">Best career discover karo</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/chatbot" class="action-card" style="background:linear-gradient(135deg,#f0f4ff,#c3dafe);border:1px solid #c3dafe">
+      <div class="action-icon">🤖</div>
+      <div class="action-title">AI Chatbot</div>
+      <div class="action-sub">Hindi + English guidance</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/skill-gap" class="action-card" style="background:linear-gradient(135deg,#fffaf0,#feebc8);border:1px solid #feebc8">
+      <div class="action-icon">🔍</div>
+      <div class="action-title">Skill Gap</div>
+      <div class="action-sub">Courses + roadmap pao</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/opportunity-agent" class="action-card" style="background:linear-gradient(135deg,#f0fff4,#c6f6d5);border:1px solid #c6f6d5">
+      <div class="action-icon">🤖</div>
+      <div class="action-title">Opportunity Agent</div>
+      <div class="action-sub">AI khud dhundega opportunities</div>
+      <div class="action-arrow">→</div>
+    </a>
+  </div>
+
+  <!-- Section 3: Career Tools -->
+  <div class="section-label" style="border-left-color:#e05780">⚡ Career Development</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px">
+    <a href="/resume" class="action-card" style="background:linear-gradient(135deg,#fff5f7,#fed7e2);border:1px solid #fed7e2">
+      <div class="action-icon">📄</div>
+      <div class="action-title">Resume Builder</div>
+      <div class="action-sub">PDF + AI check</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/mock-interview" class="action-card" style="background:linear-gradient(135deg,#f0fff4,#c6f6d5);border:1px solid #c6f6d5">
+      <div class="action-icon">🎤</div>
+      <div class="action-title">Mock Interview</div>
+      <div class="action-sub">AI se practice karo</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/mentorship" class="action-card" style="background:linear-gradient(135deg,#ebf8ff,#bee3f8);border:1px solid #bee3f8">
+      <div class="action-icon">🤝</div>
+      <div class="action-title">Mentorship</div>
+      <div class="action-sub">50+ expert mentors</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/community" class="action-card" style="background:linear-gradient(135deg,#faf5ff,#e9d8fd);border:1px solid #e9d8fd">
+      <div class="action-icon">💬</div>
+      <div class="action-title">Community</div>
+      <div class="action-sub">Students se connect karo</div>
+      <div class="action-arrow">→</div>
+    </a>
+  </div>
+
+  <!-- Section 4: Ecosystem Connect (NEW — previously built but unlinked) -->
+  <div class="section-label" style="border-left-color:#0e9488">🌉 Ecosystem Connect</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px">
+    <a href="/application-tracker" class="action-card eco-card" style="background:linear-gradient(135deg,#0e9488,#0d7a70)">
+      <div class="action-icon">📋</div>
+      <div class="action-title">Application Tracker</div>
+      <div class="action-sub">Apni applications ka status track karo</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/collaboration-hub" class="action-card eco-card" style="background:linear-gradient(135deg,#2f6fed,#7c5cbf)">
+      <div class="action-icon">🌉</div>
+      <div class="action-title">Collaboration Hub</div>
+      <div class="action-sub">Industry-College-Student loop</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/whatif-career-simulator" class="action-card eco-card" style="background:linear-gradient(135deg,#c05621,#dd6b20)">
+      <div class="action-icon">🔮</div>
+      <div class="action-title">What-if Simulator</div>
+      <div class="action-sub">Do career paths compare karo</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/industry-dashboard" class="action-card eco-card" style="background:linear-gradient(135deg,#1a365d,#2c5282)">
+      <div class="action-icon">🏭</div>
+      <div class="action-title">Industry Dashboard</div>
+      <div class="action-sub">Companies ke liye talent view</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/industry-skill-demand" class="action-card eco-card" style="background:linear-gradient(135deg,#b7791f,#975a16)">
+      <div class="action-icon">📈</div>
+      <div class="action-title">Skill Demand Trends</div>
+      <div class="action-sub">Industry mein kya trend hai</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/college-dashboard" class="action-card eco-card" style="background:linear-gradient(135deg,#702459,#97266d)">
+      <div class="action-icon">🏫</div>
+      <div class="action-title">College Dashboard</div>
+      <div class="action-sub">Institution-level overview</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/career-gps" class="action-card eco-card" style="background:linear-gradient(135deg,#065f46,#047857)">
+      <div class="action-icon">🧭</div>
+      <div class="action-title">Career GPS</div>
+      <div class="action-sub">Turn-by-turn career route</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/career-health-score" class="action-card eco-card" style="background:linear-gradient(135deg,#9f1239,#be123c)">
+      <div class="action-icon">❤️</div>
+      <div class="action-title">Career Health Score</div>
+      <div class="action-sub">Apni readiness ka score dekho</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/curriculum-gap-analyzer" class="action-card eco-card" style="background:linear-gradient(135deg,#3730a3,#4338ca)">
+      <div class="action-icon">📘</div>
+      <div class="action-title">Curriculum Gap Analyzer</div>
+      <div class="action-sub">College ke syllabus ko audit karo</div>
+      <div class="action-arrow">→</div>
+    </a>
+    <a href="/life-simulator" class="action-card eco-card" style="background:linear-gradient(135deg,#166534,#15803d)">
+      <div class="action-icon">🎬</div>
+      <div class="action-title">Life Simulator</div>
+      <div class="action-sub">Saal-dar-saal career journey dekho</div>
+      <div class="action-arrow">→</div>
+    </a>
+  </div>
+
+  <!-- Section 5: Unique Features -->
+  <div class="section-label" style="border-left-color:#302b63">🌟 Unique Features (SIH Level)</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px">
+    <a href="/career-dna" class="action-card unique-card1">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="action-icon">🧬</div>
+        <span class="new-feat-badge">UNIQUE</span>
+      </div>
+      <div class="action-title" style="font-size:16px">Career DNA</div>
+      <div class="action-sub">100+ parameters se unique DNA generate karo</div>
+    </a>
+    <a href="/family-guidance" class="action-card unique-card2">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="action-icon">👨‍👩‍👧</div>
+        <span class="new-feat-badge">FIRST GEN</span>
+      </div>
+      <div class="action-title" style="font-size:16px">Family Guidance</div>
+      <div class="action-sub">Parents ko Hindi mein career samjhao</div>
+    </a>
+    <a href="/opportunity-agent" class="action-card unique-card3">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="action-icon">🎯</div>
+        <span class="new-feat-badge">AI AGENT</span>
+      </div>
+      <div class="action-title" style="font-size:16px">Opportunity Agent</div>
+      <div class="action-sub">AI automatically best opportunities dhundega</div>
+    </a>
+  </div>
+
+  <!-- Bottom: Data + Profile -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px">
+    <div>
+      <!-- Top Internships -->
+      <div class="table-card" style="margin-bottom:20px">
+        <div class="table-header">
+          <div class="table-title">💼 Top Internships</div>
+          <a href="/internships-page" class="card-link">Sab dekho →</a>
+        </div>
+        <div id="internshipsList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+
+      <!-- Top Scholarships -->
+      <div class="table-card" style="margin-bottom:20px">
+        <div class="table-header">
+          <div class="table-title">🎓 Top Scholarships</div>
+          <a href="/scholarships-page" class="card-link">Sab dekho →</a>
+        </div>
+        <div id="scholarshipsList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+
+      <!-- Top Careers -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">🚀 High Demand Careers</div>
+          <a href="/careers-page" class="card-link">Sab dekho →</a>
+        </div>
+        <div id="careersList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- Right: Profile + Quick Links -->
+    <div>
+      <!-- Profile -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="text-align:center;margin-bottom:16px">
+          <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px" id="profileAvatar">S</div>
+          <h3 id="profileName" style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px"></h3>
+          <p id="profileEmail" style="font-size:12px;color:#a0aec0"></p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+          <div class="profile-row"><span>🎓 Degree</span><span id="pd1">—</span></div>
+          <div class="profile-row"><span>🏙️ City</span><span id="pd2">—</span></div>
+          <div class="profile-row"><span>📂 Category</span><span id="pd3">—</span></div>
+          <div class="profile-row"><span>⭐ First Gen</span><span style="color:#667eea;font-weight:600">Yes ✨</span></div>
+        </div>
+        <a href="/assessment" class="btn-primary" style="display:block;text-align:center;text-decoration:none;padding:10px;font-size:13px">🎯 Career Assessment Karo</a>
+      </div>
+
+      <!-- All Features Quick Links -->
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:14px">⚡ All Features</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;font-weight:700;color:#a0aec0;text-transform:uppercase;margin-top:4px">Explore</div>
+          <a href="/internships-page"  class="quick-link">💼 Internships</a>
+          <a href="/careers-page"      class="quick-link">🚀 Careers</a>
+          <a href="/scholarships-page" class="quick-link">🎓 Scholarships</a>
+          <a href="/jobs"              class="quick-link">🏢 Jobs</a>
+          <div style="font-size:11px;font-weight:700;color:#a0aec0;text-transform:uppercase;margin-top:8px">AI Tools</div>
+          <a href="/assessment"        class="quick-link">🎯 Career Assessment</a>
+          <a href="/chatbot"           class="quick-link">🤖 AI Chatbot</a>
+          <a href="/skill-gap"         class="quick-link">🔍 Skill Gap</a>
+          <a href="/opportunity-agent" class="quick-link">🎯 Opportunity Agent</a>
+          <div style="font-size:11px;font-weight:700;color:#a0aec0;text-transform:uppercase;margin-top:8px">Career Dev</div>
+          <a href="/resume"            class="quick-link">📄 Resume Builder</a>
+          <a href="/mock-interview"    class="quick-link">🎤 Mock Interview</a>
+          <a href="/mentorship"        class="quick-link">🤝 Mentorship</a>
+          <a href="/community"         class="quick-link">💬 Community</a>
+          <div style="font-size:11px;font-weight:700;color:#a0aec0;text-transform:uppercase;margin-top:8px">Ecosystem Connect</div>
+          <a href="/application-tracker"       class="quick-link">📋 Application Tracker</a>
+          <a href="/collaboration-hub"         class="quick-link">🌉 Collaboration Hub</a>
+          <a href="/whatif-career-simulator"   class="quick-link">🔮 What-if Simulator</a>
+          <a href="/industry-dashboard"        class="quick-link">🏭 Industry Dashboard</a>
+          <a href="/industry-skill-demand"     class="quick-link">📈 Skill Demand Trends</a>
+          <a href="/college-dashboard"         class="quick-link">🏫 College Dashboard</a>
+          <a href="/career-gps"                class="quick-link">🧭 Career GPS</a>
+          <a href="/career-health-score"       class="quick-link">❤️ Career Health Score</a>
+          <a href="/curriculum-gap-analyzer"   class="quick-link">📘 Curriculum Gap Analyzer</a>
+          <a href="/life-simulator"            class="quick-link">🎬 Life Simulator</a>
+          <div style="font-size:11px;font-weight:700;color:#a0aec0;text-transform:uppercase;margin-top:8px">Unique</div>
+          <a href="/career-dna"        class="quick-link">🧬 Career DNA</a>
+          <a href="/family-guidance"   class="quick-link">👨‍👩‍👧 Family Guidance</a>
+          <a href="/progress"          class="quick-link">📊 Progress</a>
+          <a href="/notifications"     class="quick-link">🔔 Notifications</a>
+          <a href="/admin"             class="quick-link">🛡️ Admin Panel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.welcome-banner{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:16px;padding:28px 32px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;color:white;position:relative;overflow:hidden}
+.welcome-banner h1{font-size:22px;margin-bottom:6px}
+.welcome-banner p{font-size:13px;opacity:.85}
+.banner-glow{position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+.banner-glow1{width:180px;height:180px;background:rgba(255,255,255,.10);top:-70px;right:60px}
+.banner-glow2{width:120px;height:120px;background:rgba(255,255,255,.08);bottom:-50px;right:220px}
+.banner-stat{text-align:center;background:rgba(255,255,255,.15);padding:12px 20px;border-radius:12px}
+.section-label{font-size:13px;font-weight:700;color:#4a5568;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding-left:10px;border-left:3px solid #667eea}
+.action-card{display:block;padding:18px;border-radius:14px;text-decoration:none;transition:.2s;position:relative;overflow:hidden}
+.action-card:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,.12)}
+.blue-card{background:linear-gradient(135deg,#ebf8ff,#bee3f8);border:1px solid #bee3f8}
+.orange-card{background:linear-gradient(135deg,#fffaf0,#feebc8);border:1px solid #feebc8}
+.green-card{background:linear-gradient(135deg,#f0fff4,#c6f6d5);border:1px solid #c6f6d5}
+.purple-card{background:linear-gradient(135deg,#faf5ff,#e9d8fd);border:1px solid #e9d8fd}
+.unique-card1{background:linear-gradient(135deg,#0f0c29,#302b63);border:none;color:white}
+.unique-card1 .action-title,.unique-card1 .action-sub{color:white}
+.unique-card1 .action-sub{opacity:.8}
+.unique-card2{background:linear-gradient(135deg,#744210,#b7791f);border:none;color:white}
+.unique-card2 .action-title,.unique-card2 .action-sub{color:white}
+.unique-card2 .action-sub{opacity:.8}
+.unique-card3{background:linear-gradient(135deg,#1a365d,#2c5282);border:none;color:white}
+.unique-card3 .action-title,.unique-card3 .action-sub{color:white}
+.unique-card3 .action-sub{opacity:.8}
+.eco-card{color:white;border:none}
+.eco-card .action-title,.eco-card .action-sub{color:white}
+.eco-card .action-sub{opacity:.85}
+.eco-card .action-arrow{color:rgba(255,255,255,.7)}
+.new-feat-badge{font-size:9px;font-weight:800;background:rgba(255,255,255,.25);color:white;padding:3px 8px;border-radius:10px;letter-spacing:.5px}
+.action-icon{font-size:26px;margin-bottom:6px}
+.action-title{font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:3px}
+.action-sub{font-size:11px;color:#718096}
+.action-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:#a0aec0}
+.profile-row{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid #f7fafc;color:#4a5568}
+.quick-link{display:block;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:500;color:#4a5568;text-decoration:none;background:#f7fafc;transition:.2s}
+.quick-link:hover{background:#f0f4ff;color:#667eea;padding-left:16px}
+.item-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f7fafc;font-size:13px}
+.item-row:last-child{border-bottom:none}
+.item-name{font-weight:600;color:#1a1a2e;margin-bottom:2px}
+.item-sub{color:#a0aec0;font-size:11px}
+.tag{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;white-space:nowrap}
+.tag-green{background:#f0fff4;color:#276749}
+.tag-blue{background:#ebf8ff;color:#2c5282}
+.tag-orange{background:#fffaf0;color:#c05621}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+const token = getToken();
+if (!token) window.location.href = '/login';
+
+const up = new URLSearchParams(window.location.search);
+if (up.get('token')) {
+  localStorage.setItem('token', up.get('token'));
+  if (up.get('name')) localStorage.setItem('student', JSON.stringify({full_name: decodeURIComponent(up.get('name'))}));
+  window.history.replaceState({}, '', '/dashboard');
+  location.reload();
+}
+
+const s = getStudent();
+if (s) {
+  const name = s.full_name || 'Student';
+  const init = name.charAt(0).toUpperCase();
+  document.getElementById('welcomeText').textContent   = `Namaste, ${name.split(' ')[0]}! 👋`;
+  document.getElementById('welcomeSub').textContent    = `Student ID: ${s.student_id||''} | Aaj apna career journey aage badhao`;
+  document.getElementById('avatarText').textContent    = init;
+  document.getElementById('profileAvatar').textContent = init;
+  document.getElementById('navName').textContent       = name.split(' ')[0];
+  document.getElementById('profileName').textContent   = name;
+  document.getElementById('profileEmail').textContent  = s.email || '';
+  document.getElementById('pd1').textContent = s.current_degree || '—';
+  document.getElementById('pd2').textContent = s.city || '—';
+  document.getElementById('pd3').textContent = s.category || '—';
+}
+
+async function loadStats() {
+  try {
+    const res = await fetch('/stats');
+    const d   = await res.json();
+    document.getElementById('b1').textContent  = (d.active_internships||0).toLocaleString('en-IN');
+    document.getElementById('b2').textContent  = (d.total_scholarships||0).toLocaleString('en-IN');
+    document.getElementById('b3').textContent  = (d.total_careers||0).toLocaleString('en-IN');
+    document.getElementById('ac1').textContent = (d.active_internships||0).toLocaleString('en-IN') + ' available';
+    document.getElementById('ac2').textContent = (d.total_careers||0).toLocaleString('en-IN') + ' career paths';
+    document.getElementById('ac3').textContent = (d.total_scholarships||0).toLocaleString('en-IN') + ' available';
+  } catch(e) {}
+}
+
+async function loadInternships() {
+  try {
+    const res = await fetch('/internships?per_page=4');
+    const d   = await res.json();
+    document.getElementById('internshipsList').innerHTML = (d.data||[]).map(i => `
+      <div class="item-row">
+        <div><div class="item-name">${i.company_name}</div><div class="item-sub">${i.role_title} • ${i.mode} • ${i.location}</div></div>
+        <span class="tag ${i.stipend_per_month>0?'tag-green':'tag-blue'}">${i.stipend_per_month>0?'₹'+i.stipend_per_month.toLocaleString('en-IN')+'/mo':'Unpaid'}</span>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+async function loadScholarships() {
+  try {
+    const res = await fetch('/scholarships?per_page=4');
+    const d   = await res.json();
+    document.getElementById('scholarshipsList').innerHTML = (d.data||[]).map(s => `
+      <div class="item-row">
+        <div><div class="item-name">${s.scholarship_name.length>40?s.scholarship_name.substring(0,40)+'...':s.scholarship_name}</div><div class="item-sub">${s.sponsoring_body} • ${s.eligible_categories}</div></div>
+        <span class="tag tag-blue">₹${(s.amount_per_year||0).toLocaleString('en-IN')}</span>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+async function loadCareers() {
+  try {
+    const res = await fetch('/careers?per_page=4&demand_level=Very%20High');
+    const d   = await res.json();
+    document.getElementById('careersList').innerHTML = (d.data||[]).map(c => `
+      <div class="item-row">
+        <div><div class="item-name">${c.career_title}</div><div class="item-sub">${c.domain} • ₹${c.avg_salary_lpa_entry} LPA entry</div></div>
+        <span class="tag tag-green">+${c.growth_rate_pct}% growth</span>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+loadStats(); loadInternships(); loadScholarships(); loadCareers();
+</script>
+</body>
+</html>

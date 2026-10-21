@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f5ee;
+    --panel:#ffffff;
+    --line:#e4e0d2;
+    --text:#2c2b25;
+    --text-dim:#7a7869;
+    --leaf-1:#e7ecd9;
+    --leaf-2:#bdd39a;
+    --leaf-3:#8cb968;
+    --leaf-4:#5c9646;
+    --amber:#c98a2e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:32px 18px 80px;
+  }
+  .wrap{max-width:680px; margin:0 auto;}
+
+  header{text-align:center; margin-bottom:26px;}
+  .kicker{font-size:12px; color:var(--leaf-4); font-weight:700; letter-spacing:0.04em; margin-bottom:8px;}
+  h1{
+    font-family:'Fraunces', serif;
+    font-size:28px; margin:0 0 8px; line-height:1.15;
+  }
+  header p{color:var(--text-dim); font-size:14px; max-width:44ch; margin:0 auto;}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:24px;
+    margin-bottom:18px;
+  }
+
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--text-dim); margin-bottom:6px;}
+  .field input{
+    width:100%; background:#fbfaf5; border:1px solid var(--line);
+    border-radius:8px; padding:10px 12px; font-family:inherit; font-size:14px; color:var(--text);
+  }
+  .field input:focus{outline:none; border-color:var(--leaf-4);}
+  .field.wide{grid-column:1 / -1;}
+
+  button.checkin-btn{
+    width:100%;
+    background:var(--leaf-4);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:14px;
+    font-weight:700;
+    font-size:14.5px;
+    cursor:pointer;
+    margin-top:4px;
+  }
+  button.checkin-btn:disabled{opacity:0.6; cursor:wait;}
+
+  /* ---- heatmap ---- */
+  .heatmap-title{font-family:'Fraunces', serif; font-size:16px; margin-bottom:12px;}
+  .heatmap-grid{
+    display:grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap:5px;
+  }
+  .day-cell{
+    aspect-ratio:1;
+    border-radius:4px;
+    background:var(--leaf-1);
+  }
+  .heatmap-legend{
+    display:flex; align-items:center; gap:6px; margin-top:12px;
+    font-size:11.5px; color:var(--text-dim);
+  }
+  .legend-swatch{width:12px; height:12px; border-radius:3px;}
+
+  /* ---- results ---- */
+  #results{display:none;}
+
+  .score-row{display:flex; align-items:center; gap:20px; margin-bottom:6px;}
+  .score-ring{
+    width:96px; height:96px; border-radius:50%;
+    background: conic-gradient(var(--leaf-4) 0deg, var(--leaf-4) calc(var(--pct,0)*3.6deg), var(--leaf-1) calc(var(--pct,0)*3.6deg));
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .score-ring-inner{
+    width:76px; height:76px; border-radius:50%; background:var(--panel);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .score-num{font-family:'Fraunces', serif; font-size:22px; font-weight:700;}
+  .score-status{font-size:14px; color:var(--leaf-4); font-weight:600; margin-bottom:4px;}
+  .reflection-text{font-size:14px; line-height:1.6; color:var(--text);}
+
+  .subsection{margin-top:18px;}
+  .subsection-title{font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px;}
+  ul.plain{margin:0; padding-left:18px;}
+  ul.plain li{font-size:14px; line-height:1.65; margin-bottom:4px;}
+
+  .dropped-off{
+    background:#fbf3e6; border:1px solid #ecdcbb; border-radius:10px;
+    padding:12px 14px; font-size:13.5px; color:#8a6421; margin-top:14px;
+  }
+
+  .goals-list{list-style:none; padding:0; margin:0;}
+  .goals-list li{
+    display:flex; align-items:flex-start; gap:8px;
+    font-size:14px; line-height:1.6; margin-bottom:8px;
+  }
+  .goals-list li::before{content:"🌱"; flex-shrink:0;}
+
+  .fallback-note{text-align:center; font-size:11.5px; color:var(--text-dim); margin-top:10px;}
+
+  @media(max-width:480px){
+    .field-grid{grid-template-columns:1fr;}
+    .heatmap-grid{grid-template-columns: repeat(10, 1fr);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">PROGRESS TRACKER</div>
+    <h1>Small weeks, tracked honestly.</h1>
+    <p>Check in once a week. See your streak build, and get an honest read on what's working.</p>
+  </header>
+
+  <div class="panel">
+    <div class="heatmap-title">Your check-in streak</div>
+    <div class="heatmap-grid" id="heatmapGrid"></div>
+    <div class="heatmap-legend">
+      <span>Less</span>
+      <span class="legend-swatch" style="background:var(--leaf-1)"></span>
+      <span class="legend-swatch" style="background:var(--leaf-2)"></span>
+      <span class="legend-swatch" style="background:var(--leaf-3)"></span>
+      <span class="legend-swatch" style="background:var(--leaf-4)"></span>
+      <span>More</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="heatmap-title">This week's check-in</div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Hours studied</label>
+        <input id="hoursStudied" type="number" min="0" step="0.5" placeholder="e.g. 8">
+      </div>
+      <div class="field">
+        <label>Applications sent</label>
+        <input id="appsSent" type="number" min="0" placeholder="e.g. 3">
+      </div>
+      <div class="field">
+        <label>Skills practiced</label>
+        <input id="skillsPracticed" type="number" min="0" placeholder="e.g. 2">
+      </div>
+      <div class="field">
+        <label>Projects worked on</label>
+        <input id="projectsWorked" type="number" min="0" placeholder="e.g. 1">
+      </div>
+      <div class="field">
+        <label>Mock interviews done</label>
+        <input id="mockInterviews" type="number" min="0" placeholder="e.g. 1">
+      </div>
+      <div class="field wide">
+        <label>Last week's goal (optional)</label>
+        <input id="lastGoal" placeholder="e.g. Finish the SQL course">
+      </div>
+    </div>
+    <button class="checkin-btn" id="checkinBtn" onclick="submitCheckin()">Log this week</button>
+  </div>
+
+  <div class="panel" id="results">
+    <div class="score-row">
+      <div class="score-ring" id="scoreRing">
+        <div class="score-ring-inner">
+          <div class="score-num" id="scoreNum">0</div>
+        </div>
+      </div>
+      <div>
+        <div class="score-status" id="scoreStatus"></div>
+        <div class="reflection-text" id="reflectionText"></div>
+      </div>
+    </div>
+
+    <div class="dropped-off" id="droppedOff"></div>
+
+    <div class="subsection">
+      <div class="subsection-title">Wins this week</div>
+      <ul class="plain" id="winsList"></ul>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-title">Goals for next week</div>
+      <ul class="goals-list" id="goalsList"></ul>
+    </div>
+
+    <div class="fallback-note" id="fallbackNote" style="display:none;">Showing fallback reflection — live AI service didn't respond in time.</div>
+  </div>
+
+</div>
+
+<script>
+const HEATMAP_KEY = "progress_tracker_checkins";
+
+function loadCheckins(){
+  try{ return JSON.parse(localStorage.getItem(HEATMAP_KEY) || "[]"); }
+  catch(e){ return []; }
+}
+function saveCheckin(score){
+  const checkins = loadCheckins();
+  checkins.push({date: new Date().toISOString().slice(0,10), score});
+  localStorage.setItem(HEATMAP_KEY, JSON.stringify(checkins.slice(-56)));
+}
+function scoreToColor(score){
+  if(score === undefined) return "var(--leaf-1)";
+  if(score >= 80) return "var(--leaf-4)";
+  if(score >= 55) return "var(--leaf-3)";
+  if(score >= 30) return "var(--leaf-2)";
+  return "var(--leaf-1)";
+}
+function renderHeatmap(){
+  const checkins = loadCheckins();
+  const grid = document.getElementById("heatmapGrid");
+  grid.innerHTML = "";
+  const totalCells = 28;
+  const bydate = {};
+  checkins.forEach(c => bydate[c.date] = c.score);
+
+  const today = new Date();
+  const cells = [];
+  for(let i = totalCells - 1; i >= 0; i--){
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    cells.push(bydate[key]);
+  }
+  cells.forEach(score => {
+    const cell = document.createElement("div");
+    cell.className = "day-cell";
+    cell.style.background = scoreToColor(score);
+    grid.appendChild(cell);
+  });
+}
+renderHeatmap();
+
+async function submitCheckin(){
+  const payload = {
+    hours_studied: parseFloat(document.getElementById("hoursStudied").value) || 0,
+    applications_sent: parseInt(document.getElementById("appsSent").value) || 0,
+    skills_practiced: parseInt(document.getElementById("skillsPracticed").value) || 0,
+    projects_worked_on: parseInt(document.getElementById("projectsWorked").value) || 0,
+    mock_interviews_done: parseInt(document.getElementById("mockInterviews").value) || 0,
+    last_week_goal: document.getElementById("lastGoal").value.trim()
+  };
+
+  const btn = document.getElementById("checkinBtn");
+  btn.disabled = true;
+  btn.textContent = "Logging…";
+
+  try{
+    const res = await fetch("/api/progress/checkin", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    renderResults(data);
+    saveCheckin(data.consistency_score);
+    renderHeatmap();
+  }catch(e){
+    alert("Could not log check-in. Please try again.");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "Log this week";
+  }
+}
+
+function renderResults(data){
+  document.getElementById("scoreRing").style.setProperty("--pct", data.consistency_score);
+  document.getElementById("scoreNum").textContent = data.consistency_score;
+  document.getElementById("scoreStatus").textContent = data.streak_status;
+  document.getElementById("reflectionText").textContent = data.reflection || "";
+  document.getElementById("droppedOff").textContent = data.dropped_off || "";
+
+  const winsList = document.getElementById("winsList");
+  winsList.innerHTML = "";
+  (data.wins || []).forEach(w => {
+    const li = document.createElement("li"); li.textContent = w; winsList.appendChild(li);
+  });
+
+  const goalsList = document.getElementById("goalsList");
+  goalsList.innerHTML = "";
+  (data.next_week_goals || []).forEach(g => {
+    const li = document.createElement("li"); li.textContent = g; goalsList.appendChild(li);
+  });
+
+  document.getElementById("fallbackNote").style.display = data.fallback ? "block" : "none";
+  document.getElementById("results").style.display = "block";
+}
+</script>
+</body>
+</html>

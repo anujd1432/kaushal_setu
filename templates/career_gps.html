@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career GPS — KaushalSetu AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1A1A;
+    --surface:#122726;
+    --surface-raised:#173230;
+    --line:#204542;
+    --route:#C6F135;
+    --route-dim:#5B6B23;
+    --pin:#FF6B5B;
+    --sky:#4CC3FF;
+    --text:#EAF4F1;
+    --text-muted:#7FA39D;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 800px 500px at 85% 0%, rgba(76,195,255,0.07), transparent),
+      radial-gradient(ellipse 700px 500px at 5% 100%, rgba(198,241,53,0.06), transparent),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 40px;border-bottom:1px solid var(--line);
+  }
+  .brand{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--sky);box-shadow:0 0 10px var(--sky);}
+  .back-link{font-size:14px;color:var(--text-muted);text-decoration:none;}
+  .back-link:hover{color:var(--text);}
+
+  .hero{max-width:720px;margin:0 auto;padding:60px 24px 8px;text-align:center;}
+  .hero h1{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px;
+    margin:0 0 14px;letter-spacing:-0.01em;
+  }
+  .hero p{color:var(--text-muted);font-size:16px;line-height:1.6;margin:0;}
+
+  .setup{max-width:640px;margin:44px auto 0;padding:0 24px 80px;}
+  .field-block{margin-bottom:26px;}
+  .field-block label{
+    display:block;font-size:13.5px;color:var(--text-muted);margin-bottom:9px;
+  }
+  .field-block input, .field-block select{
+    width:100%;padding:13px 15px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);color:var(--text);font-size:15px;font-family:'Inter',sans-serif;
+  }
+  .field-block input:focus, .field-block select:focus{outline:2px solid var(--sky);outline-offset:1px;}
+  .field-block input::placeholder{color:#4E6B67;}
+
+  .slider-row{display:flex;align-items:center;gap:16px;}
+  .slider-row input[type=range]{flex:1;accent-color:var(--route);}
+  .slider-val{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;
+    min-width:64px;text-align:right;color:var(--route);
+  }
+
+  .go-btn{
+    width:100%;padding:17px;border:none;border-radius:12px;
+    background:var(--route);color:#122605;font-size:16px;font-weight:700;
+    cursor:pointer;font-family:'Space Grotesk',sans-serif;margin-top:10px;
+    transition:filter .15s ease, transform .15s ease;
+  }
+  .go-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px);}
+  .go-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .error-box{
+    margin-top:16px;padding:14px 16px;border-radius:10px;
+    background:rgba(255,107,91,0.12);border:1px solid rgba(255,107,91,0.4);
+    color:#ffb4a9;font-size:14px;display:none;
+  }
+
+  /* ---------- Loading ---------- */
+  .loading{display:none;flex-direction:column;align-items:center;gap:20px;padding:70px 20px;}
+  .dash-track{width:240px;height:3px;background:var(--line);border-radius:2px;position:relative;overflow:hidden;}
+  .dash-track::after{
+    content:'';position:absolute;top:0;left:0;width:16px;height:100%;
+    background:var(--sky);border-radius:2px;box-shadow:0 0 8px var(--sky);
+    animation:travel 1s linear infinite;
+  }
+  @keyframes travel{0%{left:-16px;}100%{left:240px;}}
+  .loading p{color:var(--text-muted);font-size:14.5px;margin:0;}
+
+  /* ---------- Results ---------- */
+  .results{display:none;max-width:700px;margin:0 auto;padding:0 24px 100px;}
+
+  .nav-header{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 26px;margin-bottom:8px;
+  }
+  .route-line{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text-muted);margin-bottom:14px;}
+  .route-line .from{color:var(--sky);font-weight:600;}
+  .route-line .to{color:var(--pin);font-weight:600;}
+  .route-line .arrow{color:var(--text-muted);}
+  .eta-row{display:flex;gap:28px;flex-wrap:wrap;}
+  .eta-stat .num{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--route);}
+  .eta-stat .label{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+  /* winding route */
+  .route-path{position:relative;margin-top:40px;padding-left:38px;}
+  .route-path::before{
+    content:'';position:absolute;left:11px;top:4px;bottom:4px;width:3px;
+    background:repeating-linear-gradient(var(--route), var(--route) 8px, transparent 8px, transparent 15px);
+    border-radius:2px;
+  }
+  .stop{position:relative;margin-bottom:28px;}
+  .stop::before{
+    content:attr(data-step);
+    position:absolute;left:-38px;top:2px;width:26px;height:26px;
+    border-radius:50%;background:var(--surface-raised);border:2px solid var(--route);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--route);
+  }
+  .stop-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;
+  }
+  .stop-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .type-badge{
+    font-size:11.5px;padding:3px 10px;border-radius:999px;font-weight:600;
+    text-transform:capitalize;
+  }
+  .type-skill{background:rgba(76,195,255,0.15);color:var(--sky);}
+  .type-project{background:rgba(198,241,53,0.15);color:var(--route);}
+  .type-certification{background:rgba(255,180,90,0.15);color:#FFB45A;}
+  .type-milestone{background:rgba(255,107,91,0.15);color:var(--pin);}
+  .type-application{background:rgba(200,150,255,0.15);color:#C896FF;}
+  .duration{font-size:12.5px;color:var(--text-muted);}
+  .stop-title{font-weight:700;font-size:16.5px;margin-bottom:8px;}
+  .why-text{font-size:14px;line-height:1.6;color:var(--text);margin:0 0 12px;}
+  .resources{display:flex;flex-wrap:wrap;gap:8px;}
+  .resource-chip{
+    font-size:12px;padding:5px 11px;border-radius:8px;
+    background:var(--surface-raised);color:var(--text-muted);border:1px solid var(--line);
+  }
+
+  .destination-flag{
+    position:relative;margin-top:8px;padding-left:38px;
+  }
+  .destination-flag::before{
+    content:'🏁';position:absolute;left:-40px;top:0;width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .flag-card{
+    background:var(--surface-raised);border:1px solid var(--route-dim);border-radius:14px;
+    padding:20px 22px;
+  }
+  .flag-card h4{font-family:'Space Grotesk',sans-serif;margin:0 0 6px;font-size:16px;color:var(--route);}
+  .flag-card p{margin:0;font-size:14px;color:var(--text-muted);}
+
+  .tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;}
+  @media(max-width:560px){.tip-grid{grid-template-columns:1fr;}}
+  .tip-box{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+  }
+  .tip-box .tip-label{font-size:12px;color:var(--text-muted);margin-bottom:8px;display:block;}
+  .tip-box.shortcut .tip-label{color:var(--sky);}
+  .tip-box.detour .tip-label{color:var(--pin);}
+  .tip-box p{margin:0;font-size:13.5px;line-height:1.6;}
+
+  .restart-btn{
+    margin-top:28px;background:transparent;border:1px solid var(--line);
+    color:var(--text-muted);padding:12px 24px;border-radius:10px;
+    cursor:pointer;font-size:14px;font-family:'Inter',sans-serif;
+  }
+  .restart-btn:hover{color:var(--text);border-color:var(--text-muted);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>KaushalSetu AI</div>
+  <a class="back-link" href="/dashboard">← Back to dashboard</a>
+</div>
+
+<div class="hero">
+  <h1>Get directions to your career</h1>
+  <p>Tell the GPS where you are and where you want to go. It'll plot the exact stops — skills, projects, certifications — to get you there.</p>
+</div>
+
+<div class="setup" id="setupView">
+  <div class="field-block">
+    <label for="stageSelect">Where are you starting from?</label>
+    <select id="stageSelect">
+      <option value="Just started">Just started — no relevant skills yet</option>
+      <option value="Some basics">Know some basics, haven't built anything real</option>
+      <option value="Built projects">Built a few projects, need direction</option>
+      <option value="Ready for jobs">Skilled up, ready to apply</option>
+    </select>
+  </div>
+
+  <div class="field-block">
+    <label for="skillsInput">Skills you already have (optional)</label>
+    <input type="text" id="skillsInput" placeholder="e.g. basic Excel, some Python">
+  </div>
+
+  <div class="field-block">
+    <label for="targetInput">Your destination career</label>
+    <input type="text" id="targetInput" placeholder="e.g. Data Scientist, UI/UX Designer, DevOps Engineer">
+  </div>
+
+  <div class="field-block">
+    <label for="hoursSlider">Hours you can commit per week</label>
+    <div class="slider-row">
+      <input type="range" id="hoursSlider" min="2" max="40" value="10">
+      <span class="slider-val" id="hoursVal">10 hrs</span>
+    </div>
+  </div>
+
+  <button class="go-btn" id="goBtn">Plot my route</button>
+  <div class="error-box" id="errorBox"></div>
+</div>
+
+<div class="loading" id="loadingView">
+  <div class="dash-track"></div>
+  <p id="loadingText">Calculating your route…</p>
+</div>
+
+<div class="results" id="resultsView">
+  <div class="nav-header">
+    <div class="route-line">
+      <span class="from" id="fromLabel"></span>
+      <span class="arrow">→</span>
+      <span class="to" id="toLabel"></span>
+    </div>
+    <div class="eta-row">
+      <div class="eta-stat"><div class="num" id="etaNum"></div><div class="label">months ETA</div></div>
+      <div class="eta-stat"><div class="num" id="stepsNum"></div><div class="label">stops</div></div>
+    </div>
+  </div>
+
+  <div class="route-path" id="routePath"></div>
+
+  <div class="destination-flag">
+    <div class="flag-card">
+      <h4>You've arrived</h4>
+      <p id="destinationName"></p>
+    </div>
+  </div>
+
+  <div class="tip-grid">
+    <div class="tip-box shortcut">
+      <span class="tip-label">Shortcut</span>
+      <p id="shortcutTip"></p>
+    </div>
+    <div class="tip-box detour">
+      <span class="tip-label">Common detour</span>
+      <p id="detourTip"></p>
+    </div>
+  </div>
+
+  <button class="restart-btn" id="restartBtn">Plot a different route</button>
+</div>
+
+<script>
+document.getElementById('hoursSlider').addEventListener('input', (e) => {
+  document.getElementById('hoursVal').textContent = e.target.value + ' hrs';
+});
+
+const loadingMessages = [
+  "Calculating your route…",
+  "Finding the fastest path…",
+  "Checking real skill requirements…",
+  "Plotting your stops…"
+];
+
+document.getElementById('goBtn').addEventListener('click', async () => {
+  const errorBox = document.getElementById('errorBox');
+  errorBox.style.display = 'none';
+
+  const target = document.getElementById('targetInput').value.trim();
+  if (!target) {
+    errorBox.textContent = 'Enter a destination career first — the GPS needs somewhere to route to.';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  document.getElementById('setupView').style.display = 'none';
+  document.getElementById('loadingView').style.display = 'flex';
+
+  let msgIndex = 0;
+  const loadingText = document.getElementById('loadingText');
+  const msgInterval = setInterval(() => {
+    msgIndex = (msgIndex + 1) % loadingMessages.length;
+    loadingText.textContent = loadingMessages[msgIndex];
+  }, 1300);
+
+  try {
+    const response = await fetch('/api/career-gps/route', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        current_stage: document.getElementById('stageSelect').value,
+        current_skills: document.getElementById('skillsInput').value || 'None yet',
+        target_career: target,
+        weekly_hours: parseInt(document.getElementById('hoursSlider').value, 10)
+      })
+    });
+
+    if (!response.ok) throw new Error('Routing failed. Please try again.');
+    const data = await response.json();
+    if (data.error) throw new Error(data.error);
+
+    clearInterval(msgInterval);
+    renderRoute(data);
+  } catch (err) {
+    clearInterval(msgInterval);
+    document.getElementById('loadingView').style.display = 'none';
+    document.getElementById('setupView').style.display = 'block';
+    errorBox.textContent = err.message || 'Something went wrong. Please try again.';
+    errorBox.style.display = 'block';
+  }
+});
+
+function renderRoute(data) {
+  document.getElementById('loadingView').style.display = 'none';
+  document.getElementById('resultsView').style.display = 'block';
+
+  document.getElementById('fromLabel').textContent = data.current_position;
+  document.getElementById('toLabel').textContent = data.destination;
+  document.getElementById('etaNum').textContent = data.eta_months;
+  document.getElementById('stepsNum').textContent = data.total_steps;
+  document.getElementById('destinationName').textContent =
+    `You're now ready for ${data.destination} roles. This route got you the skills, proof of work, and applications to make it real.`;
+  document.getElementById('shortcutTip').textContent = data.shortcut_tip || '';
+  document.getElementById('detourTip').textContent = data.common_detour || '';
+
+  const container = document.getElementById('routePath');
+  container.innerHTML = '';
+  data.route.forEach(stop => {
+    const el = document.createElement('div');
+    el.className = 'stop';
+    el.setAttribute('data-step', stop.step);
+    el.innerHTML = `
+      <div class="stop-card">
+        <div class="stop-top">
+          <span class="type-badge type-${stop.type}">${stop.type}</span>
+          <span class="duration">~${stop.duration_weeks} weeks</span>
+        </div>
+        <div class="stop-title">${stop.title}</div>
+        <p class="why-text">${stop.why_it_matters}</p>
+        <div class="resources">
+          ${(stop.resources || []).map(r => `<span class="resource-chip">${r}</span>`).join('')}
+        </div>
+      </div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  document.getElementById('resultsView').style.display = 'none';
+  document.getElementById('setupView').style.display = 'block';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+</script>
+
+</body>
+</html>

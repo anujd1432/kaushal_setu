@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Community Forum — KaushalSetu AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🎯</span> KaushalSetu AI</div>
+  <div class="nav-links">
+    <a href="/dashboard">🏠 Home</a>
+    <a href="/internships-page">💼 Internships</a>
+    <a href="/careers-page">🚀 Careers</a>
+    <a href="/scholarships-page">🎓 Scholarships</a>
+    <a href="/assessment">🎯 Assessment</a>
+    <a href="/mentorship">🤝 Mentorship</a>
+    <a href="/chatbot">🤖 AI Chat</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar" id="avatarText">S</div>
+    <span id="navName" style="font-size:13px;font-weight:600;color:#4a5568;margin-right:8px"></span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="forum-layout">
+  <!-- Left Sidebar -->
+  <div class="forum-sidebar">
+    <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:16px">💬 Community</div>
+
+    <!-- Categories -->
+    <div style="font-size:11px;font-weight:700;color:#a0aec0;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Categories</div>
+    <div class="cat-list">
+      <button class="cat-btn active" onclick="filterCategory('all',this)">🌐 All Posts</button>
+      <button class="cat-btn" onclick="filterCategory('career',this)">🚀 Career Guidance</button>
+      <button class="cat-btn" onclick="filterCategory('internship',this)">💼 Internships</button>
+      <button class="cat-btn" onclick="filterCategory('scholarship',this)">🎓 Scholarships</button>
+      <button class="cat-btn" onclick="filterCategory('exam',this)">📝 Competitive Exams</button>
+      <button class="cat-btn" onclick="filterCategory('resume',this)">📄 Resume Help</button>
+      <button class="cat-btn" onclick="filterCategory('success',this)">🏆 Success Stories</button>
+      <button class="cat-btn" onclick="filterCategory('general',this)">💬 General</button>
+    </div>
+
+    <!-- Stats -->
+    <div style="margin-top:24px;font-size:11px;font-weight:700;color:#a0aec0;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Community Stats</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="forum-stat"><span>👥 Members</span><span class="fs-val">1,200+</span></div>
+      <div class="forum-stat"><span>💬 Posts</span><span class="fs-val" id="totalPosts">0</span></div>
+      <div class="forum-stat"><span>🔥 Active Today</span><span class="fs-val">45</span></div>
+      <div class="forum-stat"><span>✅ Solved</span><span class="fs-val">320+</span></div>
+    </div>
+
+    <!-- Top Contributors -->
+    <div style="margin-top:24px;font-size:11px;font-weight:700;color:#a0aec0;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Top Contributors</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="contributor"><div class="contrib-avatar">RK</div><div><div style="font-size:12px;font-weight:600">Rahul K.</div><div style="font-size:10px;color:#a0aec0">45 posts</div></div><span style="font-size:10px;background:#fff5f0;color:#ed8936;padding:2px 6px;border-radius:6px;font-weight:600">🔥 Top</span></div>
+      <div class="contributor"><div class="contrib-avatar" style="background:linear-gradient(135deg,#48bb78,#38a169)">PS</div><div><div style="font-size:12px;font-weight:600">Priya S.</div><div style="font-size:10px;color:#a0aec0">38 posts</div></div></div>
+      <div class="contributor"><div class="contrib-avatar" style="background:linear-gradient(135deg,#ed8936,#dd6b20)">AK</div><div><div style="font-size:12px;font-weight:600">Amit K.</div><div style="font-size:10px;color:#a0aec0">31 posts</div></div></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="forum-main">
+    <!-- Header -->
+    <div class="forum-header">
+      <div>
+        <div style="font-size:20px;font-weight:700;color:#1a1a2e">Community Discussion Forum</div>
+        <div style="font-size:13px;color:#718096">First-gen students ka apna community 🌟</div>
+      </div>
+      <button class="new-post-btn" onclick="openNewPost()">✍️ New Post</button>
+    </div>
+
+    <!-- Search + Sort -->
+    <div style="display:flex;gap:12px;margin-bottom:20px">
+      <input type="text" id="searchPosts" placeholder="🔍 Posts search karo..." class="forum-search" oninput="renderPosts()"/>
+      <select id="sortPosts" onchange="renderPosts()" class="forum-select">
+        <option value="new">🕐 Newest</option>
+        <option value="popular">🔥 Most Popular</option>
+        <option value="unanswered">❓ Unanswered</option>
+      </select>
+    </div>
+
+    <!-- Posts List -->
+    <div id="postsList"></div>
+  </div>
+
+  <!-- Right Sidebar -->
+  <div class="forum-right">
+    <!-- Hot Topics -->
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:12px">🔥 Hot Topics</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="hot-topic" onclick="searchTopic('UPSC preparation')">📝 UPSC Preparation Tips</div>
+        <div class="hot-topic" onclick="searchTopic('software engineer')">💻 Software Engineer kaise banein</div>
+        <div class="hot-topic" onclick="searchTopic('scholarship')">🎓 Scholarship Apply Guide</div>
+        <div class="hot-topic" onclick="searchTopic('internship')">💼 Internship Tips 2024</div>
+        <div class="hot-topic" onclick="searchTopic('resume')">📄 Resume Mistakes</div>
+        <div class="hot-topic" onclick="searchTopic('first gen')">⭐ First Gen Success Stories</div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:12px">🔗 Quick Links</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <a href="/assessment"   class="forum-link">🎯 Career Assessment</a>
+        <a href="/skill-gap"    class="forum-link">🔍 Skill Gap Analysis</a>
+        <a href="/mentorship"   class="forum-link">🤝 Find a Mentor</a>
+        <a href="/scholarships-page" class="forum-link">🎓 Scholarships</a>
+        <a href="/chatbot"      class="forum-link">🤖 AI Career Chat</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Post Modal -->
+<div id="newPostModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:28px;max-width:560px;width:90%;max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h3 style="font-size:18px;font-weight:700;color:#1a1a2e">✍️ Naya Post Likho</h3>
+      <button onclick="closeNewPost()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#a0aec0">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="postCategory">
+        <option value="career">🚀 Career Guidance</option>
+        <option value="internship">💼 Internships</option>
+        <option value="scholarship">🎓 Scholarships</option>
+        <option value="exam">📝 Competitive Exams</option>
+        <option value="resume">📄 Resume Help</option>
+        <option value="success">🏆 Success Story</option>
+        <option value="general">💬 General</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Title *</label>
+      <input id="postTitle" placeholder="Apna sawaal ya topic likhо..."/>
+    </div>
+    <div class="form-group">
+      <label>Post Content *</label>
+      <textarea id="postContent" rows="6" placeholder="Detail mein likho — jitna zyada detail, utna better answer milega!&#10;&#10;Background batao...&#10;Problem kya hai...&#10;Kya try kiya..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Tags (comma separated)</label>
+      <input id="postTags" placeholder="upsc, career, tips, scholarship..."/>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn-primary" onclick="submitPost()">📤 Post Karo</button>
+      <button onclick="closeNewPost()" style="padding:11px 20px;background:#f7fafc;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;font-size:14px">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Post Modal -->
+<div id="viewPostModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:28px;max-width:680px;width:90%;max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:11px;color:#a0aec0" id="vpCategory"></div>
+      <button onclick="closeViewPost()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#a0aec0">✕</button>
+    </div>
+    <h2 id="vpTitle" style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:12px"></h2>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px">
+      <div id="vpAvatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px"></div>
+      <div><div id="vpAuthor" style="font-size:13px;font-weight:600;color:#1a1a2e"></div><div id="vpTime" style="font-size:11px;color:#a0aec0"></div></div>
+    </div>
+    <div id="vpContent" style="font-size:14px;color:#4a5568;line-height:1.8;background:#f7fafc;padding:16px;border-radius:10px;margin-bottom:16px;white-space:pre-wrap"></div>
+    <div id="vpTags" style="margin-bottom:20px"></div>
+
+    <!-- Comments -->
+    <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:12px">💬 Replies (<span id="vpCommentCount">0</span>)</div>
+    <div id="vpComments" style="margin-bottom:16px"></div>
+
+    <!-- Add Comment -->
+    <div style="background:#f7fafc;border-radius:12px;padding:16px">
+      <div style="font-size:13px;font-weight:600;color:#4a5568;margin-bottom:8px">✍️ Reply karo:</div>
+      <textarea id="newComment" rows="3" placeholder="Apna jawab ya suggestion likho..." style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;font-family:inherit;resize:none;box-sizing:border-box"></textarea>
+      <button onclick="submitComment()" class="btn-primary" style="margin-top:8px;padding:9px 20px;font-size:13px">Reply Karo</button>
+    </div>
+  </div>
+</div>
+
+<style>
+body{overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.navbar{flex-shrink:0}
+.forum-layout{display:grid;grid-template-columns:220px 1fr 200px;flex:1;overflow:hidden;height:calc(100vh - 64px)}
+.forum-sidebar{background:white;border-right:1px solid #f0f4ff;padding:20px;overflow-y:auto}
+.forum-main{padding:20px;overflow-y:auto;background:#f8faff}
+.forum-right{background:white;border-left:1px solid #f0f4ff;padding:16px;overflow-y:auto}
+.cat-list{display:flex;flex-direction:column;gap:4px}
+.cat-btn{text-align:left;padding:9px 12px;border:none;background:none;border-radius:8px;font-size:13px;color:#4a5568;cursor:pointer;transition:.2s;font-weight:500}
+.cat-btn:hover{background:#f0f4ff;color:#667eea}
+.cat-btn.active{background:#f0f4ff;color:#667eea;font-weight:700}
+.forum-stat{display:flex;justify-content:space-between;font-size:12px;color:#4a5568;padding:6px 0;border-bottom:1px solid #f7fafc}
+.fs-val{font-weight:700;color:#667eea}
+.contributor{display:flex;align-items:center;gap:10px;padding:6px 0}
+.contrib-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.forum-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.new-post-btn{padding:10px 20px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+.new-post-btn:hover{opacity:.9;transform:translateY(-1px)}
+.forum-search{flex:1;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;outline:none}
+.forum-search:focus{border-color:#667eea}
+.forum-select{padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:13px;outline:none;cursor:pointer}
+.post-card{background:white;border-radius:12px;padding:18px;margin-bottom:12px;border:1px solid #f0f4ff;transition:.2s;cursor:pointer}
+.post-card:hover{border-color:#667eea;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.post-cat-badge{font-size:10px;padding:3px 8px;border-radius:10px;font-weight:700;margin-bottom:8px;display:inline-block}
+.post-title{font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:8px;line-height:1.4}
+.post-preview{font-size:13px;color:#718096;line-height:1.5;margin-bottom:10px}
+.post-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:#a0aec0}
+.post-author{display:flex;align-items:center;gap:6px}
+.author-av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.post-tag{font-size:10px;background:#f0f4ff;color:#667eea;padding:2px 8px;border-radius:10px;margin:2px}
+.like-btn{background:none;border:1px solid #e2e8f0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;color:#718096;transition:.2s}
+.like-btn:hover{background:#fff5f5;border-color:#fc8181;color:#e53e3e}
+.like-btn.liked{background:#fff5f5;border-color:#fc8181;color:#e53e3e}
+.hot-topic{font-size:12px;color:#4a5568;padding:8px 10px;background:#f7fafc;border-radius:8px;cursor:pointer;transition:.2s;line-height:1.4}
+.hot-topic:hover{background:#f0f4ff;color:#667eea}
+.forum-link{display:block;font-size:12px;color:#4a5568;padding:7px 10px;background:#f7fafc;border-radius:8px;text-decoration:none;transition:.2s}
+.forum-link:hover{background:#f0f4ff;color:#667eea}
+.comment-item{padding:12px;background:#f7fafc;border-radius:10px;margin-bottom:8px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#4a5568;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;font-family:inherit;box-sizing:border-box;transition:.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#667eea}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+const token = getToken();
+if (!token) window.location.href = '/login';
+const s = getStudent();
+const userName = s?.full_name || 'Student';
+const userInit = userName.charAt(0).toUpperCase();
+if (s) {
+  document.getElementById('avatarText').textContent = userInit;
+  document.getElementById('navName').textContent    = userName.split(' ')[0];
+}
+
+const catColors = {
+  career:     {bg:'#f0f4ff',color:'#2c5282',label:'🚀 Career'},
+  internship: {bg:'#ebf8ff',color:'#2b6cb0',label:'💼 Internship'},
+  scholarship:{bg:'#f0fff4',color:'#276749',label:'🎓 Scholarship'},
+  exam:       {bg:'#fffaf0',color:'#c05621',label:'📝 Exam'},
+  resume:     {bg:'#faf5ff',color:'#6b46c1',label:'📄 Resume'},
+  success:    {bg:'#fff5f0',color:'#c05621',label:'🏆 Success'},
+  general:    {bg:'#f7fafc',color:'#4a5568',label:'💬 General'},
+};
+
+// Default posts
+let posts = [
+  {id:1,category:'success',title:'Main first-gen student tha, ab Google mein hoon! 🎉',content:'Namaste dosto!\n\nMain Rahul Sharma hoon, UP ke ek chhote gaon se. Mera koi bhi parivar mein college nahi gaya tha. Aaj mujhe proud hai ki main Google India mein Software Engineer hoon.\n\nKuch tips jo maine seekhe:\n1. NPTEL se free courses karo\n2. LeetCode daily practice\n3. Open source contribute karo\n4. LinkedIn network banao\n\nKoi bhi sawaal poochh sakte ho! Main help karunga.',author:'Rahul Sharma',authorInit:'RS',time:'2 hours ago',likes:45,comments:[{author:'Priya S.',content:'Bahut inspiring! GitHub kaise banayein?',time:'1 hour ago'},{author:'Amit K.',content:'Kya coaching lena zaroori hai?',time:'30 min ago'}],tags:['success','google','first-gen','inspiration'],solved:false},
+  {id:2,category:'exam',title:'UPSC 2025 preparation kaise karein? Complete roadmap chahiye',content:'Hello everyone,\n\nMain Amit hoon, Bihar se. UPSC crack karna chahta hoon but confused hoon where to start.\n\nMere questions:\n1. Kaun si books follow karein?\n2. Daily schedule kya hona chahiye?\n3. Optional subject kaun sa choose karein?\n4. Free resources kahan se milenge?\n\nPlease help karo!',author:'Amit Kumar',authorInit:'AK',time:'5 hours ago',likes:32,comments:[{author:'IAS Mentor',content:'NCERT 6-12 se start karo. Daily 8-10 hours padhai. Hindu newspaper padho.',time:'3 hours ago'}],tags:['upsc','ias','exam','preparation'],solved:false},
+  {id:3,category:'scholarship',title:'PM Scholarship ke liye apply kaise karein? Step by step guide',content:'Dosto,\n\nMain PM Scholarship ke baare mein poochna chahta tha. Meri family income 2 LPA se kam hai aur main B.Tech 2nd year mein hoon.\n\nKya main eligible hoon?\nKya documents chahiye?\nDeadline kab hai?\n\nKoi experience share karo please!',author:'Neha Verma',authorInit:'NV',time:'1 day ago',likes:28,comments:[{author:'Scholarship Expert',content:'Haan eligible ho! Documents: Aadhar, Income cert, marksheet. Apply: scholarships.gov.in',time:'20 hours ago'},{author:'Sneha G.',content:'Maine last year apply kiya tha, 12000 rupee mila!',time:'18 hours ago'}],tags:['scholarship','pm-scholarship','financial-aid'],solved:true},
+  {id:4,category:'internship',title:'TCS aur Infosys internship interview mein kya poochha jata hai?',content:'Hi everyone!\n\nMujhe TCS aur Infosys mein internship interview hai next week. Computer Science 3rd year hoon.\n\nMujhe batao:\n- Kaun se technical topics prepare karein?\n- HR questions kaise handle karein?\n- Kya dress code hona chahiye?\n\nThank you!',author:'Vikram Singh',authorInit:'VS',time:'2 days ago',likes:21,comments:[{author:'TCS Employee',content:'DSA basics, DBMS, OS poochh te hain. HR mein tell me about yourself zaroori hai!',time:'1 day ago'}],tags:['tcs','infosys','interview','internship'],solved:false},
+  {id:5,category:'resume',title:'Mera resume reject ho raha hai — kya galat hai?',content:'Yaar bahut frustrated hoon!\n\n50+ companies ko resume bheja but ek bhi callback nahi aaya.\n\nMera background:\n- B.Tech 3rd year, 7.2 CGPA\n- Python aur SQL jaanta hoon\n- Koi internship nahi\n- Resume 2 page ka hai\n\nKya galat ho sakta hai? Resume review karo please!',author:'Rahul Gupta',authorInit:'RG',time:'3 days ago',likes:35,comments:[{author:'HR Expert',content:'Resume 1 page rakho! ATS keywords add karo. Skills section strong banao. Projects add karo GitHub ke.',time:'2 days ago'},{author:'Career Coach',content:'CGPA 7.2 theek hai. Internship na hona problem hai. Chhota project bhi add karo!',time:'1 day ago'}],tags:['resume','job-search','ats','rejected'],solved:false},
+  {id:6,category:'career',title:'B.Com ke baad kya karein? CA ya MBA?',content:'Hello dosto!\n\nMain Pooja hoon, B.Com final year. Confused hoon career ke baare mein.\n\nOptions consider kar rahi hoon:\n1. CA (3-4 saal)\n2. MBA (2 saal + entrance)\n3. Government jobs (Bank PO, SSC)\n4. Direct job\n\nKya better hai long term mein? Salary kya hoti hai? Please guide karo!',author:'Pooja Sharma',authorInit:'PS',time:'4 days ago',likes:18,comments:[{author:'CA Sneha',content:'CA best hai for commerce students. Scope bahut hai aur salary 8-15 LPA entry level.',time:'3 days ago'}],tags:['bcom','ca','mba','career-choice'],solved:false},
+  {id:7,category:'general',title:'First gen students ke liye koi tips? Bahut akela feel hota hai',content:'Hi,\n\nMera naam Suresh hai. Main apne family mein pehla hoon jo college gaya. Parents ko samajh nahi aata main kya karta hoon.\n\nAkela feel hota hai kabhi kabhi. Koi guidance nahi milta.\n\nKya aap log bhi aisa feel karte the? Kaise overcome kiya?',author:'Suresh Yadav',authorInit:'SY',time:'5 days ago',likes:67,comments:[{author:'Rahul S.',content:'Haan bhai, main bhi first-gen hoon. Online communities se connect karo. Yahan sab samjhenge!',time:'4 days ago'},{author:'Priya N.',content:'Strong raho! Tumhara struggle hi tumhari strength hai. We are all here for you!',time:'3 days ago'},{author:'Admin',content:'Mentorship program join karo! Experienced mentors se connect karo.',time:'2 days ago'}],tags:['first-gen','support','motivation'],solved:false},
+];
+
+// Load from localStorage
+const savedPosts = JSON.parse(localStorage.getItem('communityPosts')||'[]');
+posts = [...savedPosts, ...posts];
+
+let currentCategory = 'all';
+let viewingPost = null;
+
+function renderPosts() {
+  const search = document.getElementById('searchPosts').value.toLowerCase();
+  const sort   = document.getElementById('sortPosts').value;
+
+  let filtered = currentCategory === 'all' ? posts : posts.filter(p => p.category === currentCategory);
+  if (search) filtered = filtered.filter(p =>
+    p.title.toLowerCase().includes(search) ||
+    p.content.toLowerCase().includes(search) ||
+    p.tags.some(t => t.includes(search))
+  );
+
+  if (sort === 'popular')    filtered.sort((a,b) => b.likes - a.likes);
+  else if (sort === 'new')   filtered.sort((a,b) => a.id > b.id ? -1 : 1);
+  else if (sort === 'unanswered') filtered = filtered.filter(p => p.comments.length === 0);
+
+  document.getElementById('totalPosts').textContent = posts.length;
+
+  if (!filtered.length) {
+    document.getElementById('postsList').innerHTML = `
+      <div style="text-align:center;padding:60px;color:#a0aec0;background:white;border-radius:12px">
+        <div style="font-size:48px;margin-bottom:12px">😕</div>
+        <div style="font-size:16px;font-weight:600">Koi post nahi mili</div>
+        <div style="font-size:13px;margin-top:8px">Pehla post karo!</div>
+        <button class="new-post-btn" onclick="openNewPost()" style="margin-top:16px">✍️ Post Karo</button>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('postsList').innerHTML = filtered.map(p => {
+    const cat = catColors[p.category] || catColors.general;
+    return `
+    <div class="post-card" onclick="viewPost(${p.id})">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <span class="post-cat-badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>
+        ${p.solved ? '<span style="font-size:10px;background:#f0fff4;color:#276749;padding:3px 8px;border-radius:10px;font-weight:700">✅ Solved</span>' : ''}
+      </div>
+      <div class="post-title">${p.title}</div>
+      <div class="post-preview">${p.content.substring(0,120).replace(/\n/g,' ')}...</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+        ${p.tags.slice(0,3).map(t=>`<span class="post-tag">#${t}</span>`).join('')}
+      </div>
+      <div class="post-meta">
+        <div class="post-author">
+          <div class="author-av">${p.authorInit}</div>
+          <span>${p.author}</span>
+        </div>
+        <span>🕐 ${p.time}</span>
+        <span>💬 ${p.comments.length} replies</span>
+        <button class="like-btn ${p.liked?'liked':''}" onclick="event.stopPropagation();likePost(${p.id},this)">
+          ❤️ ${p.likes}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterCategory(cat, btn) {
+  currentCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPosts();
+}
+
+function likePost(id, btn) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+  post.liked = !post.liked;
+  post.likes += post.liked ? 1 : -1;
+  btn.className = `like-btn ${post.liked?'liked':''}`;
+  btn.innerHTML = `❤️ ${post.likes}`;
+}
+
+function viewPost(id) {
+  viewingPost = posts.find(p => p.id === id);
+  if (!viewingPost) return;
+  const cat = catColors[viewingPost.category] || catColors.general;
+
+  document.getElementById('vpCategory').innerHTML = `<span style="background:${cat.bg};color:${cat.color};padding:3px 10px;border-radius:10px;font-weight:700;font-size:11px">${cat.label}</span>`;
+  document.getElementById('vpTitle').textContent   = viewingPost.title;
+  document.getElementById('vpAvatar').textContent  = viewingPost.authorInit;
+  document.getElementById('vpAuthor').textContent  = viewingPost.author;
+  document.getElementById('vpTime').textContent    = viewingPost.time;
+  document.getElementById('vpContent').textContent = viewingPost.content;
+  document.getElementById('vpTags').innerHTML      = viewingPost.tags.map(t=>`<span class="post-tag">#${t}</span>`).join('');
+  document.getElementById('vpCommentCount').textContent = viewingPost.comments.length;
+  renderComments();
+  document.getElementById('viewPostModal').style.display = 'flex';
+}
+
+function renderComments() {
+  document.getElementById('vpComments').innerHTML = viewingPost.comments.map(c => `
+    <div class="comment-item">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+        <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">${c.author.charAt(0)}</div>
+        <div style="font-size:13px;font-weight:600;color:#1a1a2e">${c.author}</div>
+        <div style="font-size:11px;color:#a0aec0">${c.time}</div>
+      </div>
+      <div style="font-size:13px;color:#4a5568;line-height:1.6;padding-left:36px">${c.content}</div>
+    </div>`).join('') || '<p style="text-align:center;color:#a0aec0;font-size:13px;padding:20px">Pehla reply do!</p>';
+}
+
+function submitComment() {
+  const text = document.getElementById('newComment').value.trim();
+  if (!text) { alert('Reply likho!'); return; }
+  viewingPost.comments.push({ author: userName, content: text, time: 'Just now' });
+  document.getElementById('newComment').value = '';
+  document.getElementById('vpCommentCount').textContent = viewingPost.comments.length;
+  renderComments();
+  renderPosts();
+}
+
+function closeViewPost() { document.getElementById('viewPostModal').style.display = 'none'; }
+
+function openNewPost() { document.getElementById('newPostModal').style.display = 'flex'; }
+function closeNewPost() { document.getElementById('newPostModal').style.display = 'none'; }
+
+function submitPost() {
+  const title    = document.getElementById('postTitle').value.trim();
+  const content  = document.getElementById('postContent').value.trim();
+  const category = document.getElementById('postCategory').value;
+  const tags     = document.getElementById('postTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+
+  if (!title)   { alert('Title daalo!'); return; }
+  if (!content) { alert('Content daalo!'); return; }
+
+  const newPost = {
+    id: Date.now(), category, title, content,
+    author: userName, authorInit: userInit,
+    time: 'Just now', likes: 0, comments: [],
+    tags: tags.length ? tags : [category],
+    solved: false, liked: false,
+  };
+
+  posts.unshift(newPost);
+  const savedPosts = JSON.parse(localStorage.getItem('communityPosts')||'[]');
+  savedPosts.unshift(newPost);
+  localStorage.setItem('communityPosts', JSON.stringify(savedPosts.slice(0,50)));
+
+  closeNewPost();
+  document.getElementById('postTitle').value = '';
+  document.getElementById('postContent').value = '';
+  document.getElementById('postTags').value = '';
+  renderPosts();
+  alert('✅ Post ho gaya! Community dekhegi.');
+}
+
+function searchTopic(topic) {
+  document.getElementById('searchPosts').value = topic;
+  renderPosts();
+}
+
+renderPosts();
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industry Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fa;
+    --panel:#ffffff;
+    --line:#e2e6ee;
+    --navy:#1e3a5f;
+    --navy-light:#2c5282;
+    --accent:#2f6fed;
+    --text:#1a202c;
+    --text-dim:#64748b;
+    --good:#1a9c6b;
+    --warn:#c98a2e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+  }
+  .topbar{
+    background:var(--navy);
+    color:#fff;
+    padding:18px 24px;
+  }
+  .topbar-inner{max-width:1000px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;}
+  .brand{font-weight:700; font-size:16px; display:flex; align-items:center; gap:8px;}
+  .brand-tag{font-size:11px; background:rgba(255,255,255,0.15); padding:3px 9px; border-radius:20px;}
+
+  .wrap{max-width:1000px; margin:0 auto; padding:26px 20px 80px;}
+
+  .kpi-row{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;
+    margin-bottom:22px;
+  }
+  @media(max-width:640px){ .kpi-row{grid-template-columns:1fr;} }
+  .kpi-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:18px 20px;
+  }
+  .kpi-label{font-size:12px; color:var(--text-dim); margin-bottom:6px; font-weight:600;}
+  .kpi-value{font-size:26px; font-weight:800; color:var(--navy);}
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:24px; margin-bottom:20px;
+  }
+  .panel-title{font-size:16px; font-weight:700; margin-bottom:16px;}
+
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
+  @media(max-width:600px){ .field-grid{grid-template-columns:1fr;} }
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--text-dim); margin-bottom:6px;}
+  .field input{
+    width:100%; border:1px solid var(--line); border-radius:8px;
+    padding:10px 12px; font-family:inherit; font-size:14px; background:#fbfcfe;
+  }
+  .field input:focus{outline:none; border-color:var(--accent);}
+  .field.wide{grid-column:1 / -1;}
+
+  button.search-btn{
+    width:100%; background:var(--accent); color:#fff; border:none;
+    border-radius:8px; padding:13px; font-weight:700; font-size:14.5px; cursor:pointer;
+  }
+  button.search-btn:disabled{opacity:0.6; cursor:wait;}
+
+  /* ---- results ---- */
+  #results{display:none;}
+
+  .summary-box{
+    background:#eef4ff; border:1px solid #d6e4fb; border-radius:10px;
+    padding:16px 18px; font-size:14px; line-height:1.6; color:var(--text);
+    margin-bottom:18px;
+  }
+
+  .data-badge{
+    display:inline-block; font-size:11.5px; font-weight:600;
+    padding:3px 10px; border-radius:20px; margin-bottom:14px;
+  }
+  .data-badge.live{background:#e3f7ee; color:var(--good);}
+  .data-badge.preview{background:#fdf1de; color:var(--warn);}
+
+  .candidate-card{
+    display:flex; justify-content:space-between; align-items:center;
+    border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; margin-bottom:10px;
+    gap:12px;
+  }
+  .cand-left{flex:1;}
+  .cand-name{font-weight:700; font-size:14.5px;}
+  .cand-meta{font-size:12.5px; color:var(--text-dim); margin-top:2px;}
+  .cand-skills{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;}
+  .skill-chip{
+    font-size:11px; background:#eef4ff; color:var(--accent);
+    padding:2px 8px; border-radius:4px;
+  }
+  .match-badge{
+    flex-shrink:0; text-align:center;
+    background:var(--navy); color:#fff;
+    border-radius:8px; padding:8px 14px;
+    font-weight:800; font-size:16px;
+  }
+  .match-badge.na{background:#94a3b8;}
+  .match-sub{font-size:9.5px; opacity:0.8; font-weight:500;}
+
+  .loading{
+    display:none; text-align:center; padding:26px 0;
+    color:var(--text-dim); font-size:13px;
+  }
+  .fallback-note{text-align:center; font-size:11.5px; color:var(--text-dim); margin-top:8px;}
+  .empty-note{text-align:center; padding:30px 0; color:var(--text-dim); font-size:14px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">🏢 Industry Dashboard <span class="brand-tag">RECRUITER VIEW</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="kpi-row" id="kpiRow">
+    <div class="kpi-card"><div class="kpi-label">Total students in network</div><div class="kpi-value" id="kpiStudents">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Average CGPA</div><div class="kpi-value" id="kpiCgpa">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Active internships posted</div><div class="kpi-value" id="kpiInternships">—</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Find candidates for a role</div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Company name</label>
+        <input id="companyName" placeholder="e.g. Zeta Analytics">
+      </div>
+      <div class="field">
+        <label>Role title</label>
+        <input id="roleTitle" placeholder="e.g. Data Analyst Intern">
+      </div>
+      <div class="field wide">
+        <label>Required skills (comma separated)</label>
+        <input id="requiredSkills" placeholder="e.g. Python, SQL, Excel">
+      </div>
+      <div class="field">
+        <label>Minimum CGPA</label>
+        <input id="minCgpa" type="number" step="0.1" placeholder="e.g. 6.5" value="6.0">
+      </div>
+      <div class="field">
+        <label>Domain (optional)</label>
+        <input id="domain" placeholder="e.g. Data Science">
+      </div>
+    </div>
+    <button class="search-btn" id="searchBtn" onclick="searchTalent()">Search talent pool</button>
+  </div>
+
+  <div class="loading" id="loadingBox">Searching your student network…</div>
+
+  <div id="results">
+    <div class="panel">
+      <div class="panel-title" id="resultsTitle"></div>
+      <div class="data-badge" id="dataBadge"></div>
+      <div class="summary-box" id="aiSummary"></div>
+      <div id="candidateList"></div>
+      <div class="empty-note" id="emptyNote" style="display:none;">No candidates matched. Try widening your skill list or lowering the CGPA bar.</div>
+      <div class="fallback-note" id="fallbackNote" style="display:none;">Showing fallback summary — live AI service didn't respond in time.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+async function loadOverview(){
+  try{
+    const res = await fetch("/api/industry-dashboard/overview");
+    const data = await res.json();
+    document.getElementById("kpiStudents").textContent = data.total_students ?? "—";
+    document.getElementById("kpiCgpa").textContent = data.avg_cgpa ?? "—";
+    document.getElementById("kpiInternships").textContent = data.active_internships ?? "—";
+  }catch(e){
+    console.error("Could not load overview", e);
+  }
+}
+loadOverview();
+
+async function searchTalent(){
+  const companyName = document.getElementById("companyName").value.trim();
+  const roleTitle = document.getElementById("roleTitle").value.trim();
+  const requiredSkills = document.getElementById("requiredSkills").value.trim();
+
+  if(!companyName || !roleTitle || !requiredSkills){
+    alert("Please fill in company name, role, and required skills.");
+    return;
+  }
+
+  const payload = {
+    company_name: companyName,
+    role_title: roleTitle,
+    required_skills: requiredSkills,
+    min_cgpa: parseFloat(document.getElementById("minCgpa").value) || 0,
+    domain: document.getElementById("domain").value.trim() || null
+  };
+
+  const btn = document.getElementById("searchBtn");
+  btn.disabled = true;
+  btn.textContent = "Searching…";
+  document.getElementById("loadingBox").style.display = "block";
+  document.getElementById("results").style.display = "none";
+
+  try{
+    const res = await fetch("/api/industry-dashboard/search-talent", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    renderResults(data);
+  }catch(e){
+    alert("Search failed. Please try again.");
+  }finally{
+    document.getElementById("loadingBox").style.display = "none";
+    btn.disabled = false;
+    btn.textContent = "Search talent pool";
+  }
+}
+
+function renderResults(data){
+  document.getElementById("resultsTitle").textContent = `${data.role_title} — ${data.company_name}`;
+
+  const badge = document.getElementById("dataBadge");
+  if(data.skills_data_available){
+    badge.textContent = `SKILL-MATCHED · pool of ${data.total_pool}`;
+    badge.className = "data-badge live";
+  }else{
+    badge.textContent = `CGPA-FILTERED PREVIEW ONLY · pool of ${data.total_pool} (no skill data yet)`;
+    badge.className = "data-badge preview";
+  }
+
+  document.getElementById("aiSummary").textContent = data.ai_summary || "";
+
+  const list = document.getElementById("candidateList");
+  list.innerHTML = "";
+  const matches = data.matches || [];
+
+  if(matches.length === 0){
+    document.getElementById("emptyNote").style.display = "block";
+  }else{
+    document.getElementById("emptyNote").style.display = "none";
+    matches.forEach(m => {
+      const card = document.createElement("div");
+      card.className = "candidate-card";
+      const matchBadge = m.match_pct === null
+        ? `<div class="match-badge na">N/A<div class="match-sub">no skill data</div></div>`
+        : `<div class="match-badge">${m.match_pct}%<div class="match-sub">match</div></div>`;
+      const skillsHtml = (m.matched_skills || []).map(s => `<span class="skill-chip">${escapeHtml(s)}</span>`).join("");
+      card.innerHTML = `
+        <div class="cand-left">
+          <div class="cand-name">${escapeHtml(m.full_name)}</div>
+          <div class="cand-meta">${escapeHtml(m.current_degree || "")} · CGPA ${m.current_cgpa ?? "—"} · ${escapeHtml(m.city || "")}</div>
+          <div class="cand-skills">${skillsHtml}</div>
+        </div>
+        ${matchBadge}
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  document.getElementById("fallbackNote").style.display = data.fallback ? "block" : "none";
+  document.getElementById("results").style.display = "block";
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str || "";
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>

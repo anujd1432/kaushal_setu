@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Career DNA — KaushalSetu AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🎯</span> KaushalSetu AI</div>
+  <div class="nav-links">
+    <a href="/dashboard">🏠 Home</a>
+    <a href="/assessment">🎯 Assessment</a>
+    <a href="/skill-gap">🔍 Skills</a>
+    <a href="/mock-interview">🎤 Interview</a>
+    <a href="/chatbot">🤖 AI Chat</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar" id="avatarText">S</div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <div class="page-title">🧬 Career DNA Analysis</div>
+  <div class="page-sub">AI 100+ parameters analyze karke tumhara unique Career DNA generate karega!</div>
+
+  <!-- DNA Generation Form -->
+  <div id="dnaForm">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px">
+
+      <!-- Left: Quick Questions -->
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:20px">⚡ Quick DNA Questions</div>
+
+        <div class="form-group">
+          <label>Problem solve karte waqt aap kaisa feel karte ho?</label>
+          <div class="dna-options" id="q1">
+            <button class="dna-opt" onclick="selectOpt('q1',this,'analytical')">🔢 Logically sochta hoon</button>
+            <button class="dna-opt" onclick="selectOpt('q1',this,'creative')">💡 Creative solutions dhundta hoon</button>
+            <button class="dna-opt" onclick="selectOpt('q1',this,'collaborative')">👥 Team se discuss karta hoon</button>
+            <button class="dna-opt" onclick="selectOpt('q1',this,'intuitive')">🎯 Gut feeling pe trust karta hoon</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Kaam karne ka preferred style?</label>
+          <div class="dna-options" id="q2">
+            <button class="dna-opt" onclick="selectOpt('q2',this,'deep')">🎯 Deep focus, akele</button>
+            <button class="dna-opt" onclick="selectOpt('q2',this,'social')">👥 People ke saath</button>
+            <button class="dna-opt" onclick="selectOpt('q2',this,'mixed')">⚖️ Dono situation comfortable</button>
+            <button class="dna-opt" onclick="selectOpt('q2',this,'leading')">👑 Lead karke</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pressure mein aap kaise react karte ho?</label>
+          <div class="dna-options" id="q3">
+            <button class="dna-opt" onclick="selectOpt('q3',this,'calm')">😌 Calm rehta hoon</button>
+            <button class="dna-opt" onclick="selectOpt('q3',this,'energized')">⚡ Aur energized ho jata hoon</button>
+            <button class="dna-opt" onclick="selectOpt('q3',this,'structured')">📋 Plan banata hoon</button>
+            <button class="dna-opt" onclick="selectOpt('q3',this,'support')">🤝 Help maangta hoon</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Long term mein aap kya chahte ho?</label>
+          <div class="dna-options" id="q4">
+            <button class="dna-opt" onclick="selectOpt('q4',this,'expert')">🏆 Field ka expert banna</button>
+            <button class="dna-opt" onclick="selectOpt('q4',this,'leader')">👑 Leader/Manager banna</button>
+            <button class="dna-opt" onclick="selectOpt('q4',this,'entrepreneur')">🚀 Apna business kholna</button>
+            <button class="dna-opt" onclick="selectOpt('q4',this,'impact')">❤️ Society pe impact banana</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Naya skill kaise seekhte ho?</label>
+          <div class="dna-options" id="q5">
+            <button class="dna-opt" onclick="selectOpt('q5',this,'practical')">🔧 Practice karke</button>
+            <button class="dna-opt" onclick="selectOpt('q5',this,'theory')">📚 Theory pehle</button>
+            <button class="dna-opt" onclick="selectOpt('q5',this,'watching')">👀 Dekh ke</button>
+            <button class="dna-opt" onclick="selectOpt('q5',this,'teaching')">🎓 Dusron ko sikhake</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Rate Yourself -->
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:20px">📊 Rate Yourself (1-10)</div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="rate-item">
+            <div class="rate-label">🔢 Analytical Thinking</div>
+            <input type="range" id="r1" min="1" max="10" value="5" oninput="updateSlider(this,'rv1')" class="dna-slider"/>
+            <span class="rate-val" id="rv1">5</span>
+          </div>
+          <div class="rate-item">
+            <div class="rate-label">🎨 Creativity</div>
+            <input type="range" id="r2" min="1" max="10" value="5" oninput="updateSlider(this,'rv2')" class="dna-slider"/>
+            <span class="rate-val" id="rv2">5</span>
+          </div>
+          <div class="rate-item">
+            <div class="rate-label">👥 Communication</div>
+            <input type="range" id="r3" min="1" max="10" value="5" oninput="updateSlider(this,'rv3')" class="dna-slider"/>
+            <span class="rate-val" id="rv3">5</span>
+          </div>
+          <div class="rate-item">
+            <div class="rate-label">👑 Leadership</div>
+            <input type="range" id="r4" min="1" max="10" value="5" oninput="updateSlider(this,'rv4')" class="dna-slider"/>
+            <span class="rate-val" id="rv4">5</span>
+          </div>
+          <div class="rate-item">
+            <div class="rate-label">⚡ Learning Speed</div>
+            <input type="range" id="r5" min="1" max="10" value="5" oninput="updateSlider(this,'rv5')" class="dna-slider"/>
+            <span class="rate-val" id="rv5">5</span>
+          </div>
+          <div class="rate-item">
+            <div class="rate-label">🎯 Focus & Consistency</div>
+            <input type="range" id="r6" min="1" max="10" value="5" oninput="updateSlider(this,'rv6')" class="dna-slider"/>
+            <span class="rate-val" id="rv6">5</span>
+          </div>
+          <div class="rate-item">
+            <div class="rate-label">🔥 Risk Taking</div>
+            <input type="range" id="r7" min="1" max="10" value="5" oninput="updateSlider(this,'rv7')" class="dna-slider"/>
+            <span class="rate-val" id="rv7">5</span>
+          </div>
+          <div class="rate-item">
+            <div class="rate-label">🤝 Empathy</div>
+            <input type="range" id="r8" min="1" max="10" value="5" oninput="updateSlider(this,'rv8')" class="dna-slider"/>
+            <span class="rate-val" id="rv8">5</span>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:16px">
+          <label>Technical Skills (select all)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+            <label class="dna-skill-chip"><input type="checkbox" value="Python"/> Python</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="JavaScript"/> JavaScript</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="SQL"/> SQL</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="Excel"/> Excel</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="ML"/> Machine Learning</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="Finance"/> Finance</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="Writing"/> Writing</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="Design"/> Design</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="Research"/> Research</label>
+            <label class="dna-skill-chip"><input type="checkbox" value="Marketing"/> Marketing</label>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="generateDNA()" id="dnaBtn" style="margin-top:16px">
+          🧬 Career DNA Generate Karo!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="dnaLoading" style="display:none;text-align:center;padding:60px">
+    <div class="dna-helix">
+      <div class="helix-dot" style="animation-delay:0s"></div>
+      <div class="helix-dot" style="animation-delay:.1s"></div>
+      <div class="helix-dot" style="animation-delay:.2s"></div>
+      <div class="helix-dot" style="animation-delay:.3s"></div>
+      <div class="helix-dot" style="animation-delay:.4s"></div>
+      <div class="helix-dot" style="animation-delay:.5s"></div>
+    </div>
+    <div style="font-size:20px;font-weight:700;color:#1a1a2e;margin:20px 0 8px">🧬 DNA Analysis Ho Rahi Hai...</div>
+    <div id="dnaLoadingMsg" style="font-size:14px;color:#718096">100+ parameters analyze ho rahe hain...</div>
+  </div>
+
+  <!-- DNA Results -->
+  <div id="dnaResults" style="display:none">
+
+    <!-- DNA Code Banner -->
+    <div class="dna-banner">
+      <div>
+        <div style="font-size:12px;opacity:.7;margin-bottom:8px;letter-spacing:2px;text-transform:uppercase">Your Unique Career DNA</div>
+        <div class="dna-code" id="dnaCode">ANALYTICAL-CREATIVE-LEADER</div>
+        <div style="font-size:14px;opacity:.8;margin-top:8px" id="dnaPersonality"></div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:12px;opacity:.7;margin-bottom:6px">DNA Match Score</div>
+        <div style="font-size:52px;font-weight:800" id="dnaScore">--</div>
+        <div style="font-size:12px;opacity:.7">/100 Uniqueness</div>
+      </div>
+    </div>
+
+    <!-- DNA Visualization + Traits -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px">
+
+      <!-- Radar Chart -->
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:16px">🧬 DNA Profile Visualization</div>
+        <canvas id="dnaChart" height="280"></canvas>
+      </div>
+
+      <!-- DNA Traits -->
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:16px">🔬 DNA Traits Breakdown</div>
+        <div id="dnaTraits"></div>
+      </div>
+    </div>
+
+    <!-- Best Career Matches -->
+    <div style="font-size:20px;font-weight:700;color:#1a1a2e;margin-bottom:16px">🎯 Career Matches Based on DNA</div>
+    <div id="dnaCareerMatches" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px"></div>
+
+    <!-- DNA Superpowers -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:24px">
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;color:#276749;margin-bottom:12px">⚡ DNA Superpowers</div>
+        <div id="dnaSuperPowers"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;color:#c05621;margin-bottom:12px">🎯 Growth Areas</div>
+        <div id="dnaGrowth"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;color:#6b46c1;margin-bottom:12px">🌟 Unique Traits</div>
+        <div id="dnaUnique"></div>
+      </div>
+    </div>
+
+    <!-- AI DNA Insight -->
+    <div class="card" style="margin-bottom:24px">
+      <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:12px">🤖 AI Career DNA Insight</div>
+      <div id="dnaInsight" style="font-size:14px;color:#4a5568;line-height:1.8;background:#f7fafc;padding:16px;border-radius:10px;border-left:4px solid #667eea"></div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="shareDNA()" style="padding:12px 24px">📤 DNA Share Karo</button>
+      <button onclick="resetDNA()" style="padding:12px 24px;background:#f0f4ff;color:#667eea;border:2px solid #667eea;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">🔄 Dobara Generate Karo</button>
+      <a href="/assessment" style="display:inline-block;padding:12px 24px;background:#f0fff4;color:#276749;border:2px solid #48bb78;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none">🎯 Full Assessment Karo</a>
+      <a href="/skill-gap" style="display:inline-block;padding:12px 24px;background:#faf5ff;color:#6b46c1;border:2px solid #9f7aea;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none">🔍 Skill Gap Dekho</a>
+    </div>
+  </div>
+</div>
+
+<style>
+.dna-options{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.dna-opt{text-align:left;padding:9px 14px;border:2px solid #e2e8f0;border-radius:8px;font-size:13px;color:#4a5568;cursor:pointer;background:white;transition:.2s;font-family:inherit}
+.dna-opt:hover{border-color:#667eea;color:#667eea;background:#f0f4ff}
+.dna-opt.selected{border-color:#667eea;background:#f0f4ff;color:#667eea;font-weight:600}
+.rate-item{display:flex;align-items:center;gap:12px}
+.rate-label{font-size:12px;font-weight:600;color:#4a5568;width:160px;flex-shrink:0}
+.dna-slider{flex:1;accent-color:#667eea;cursor:pointer}
+.rate-val{font-size:14px;font-weight:700;color:#667eea;width:20px;text-align:center}
+.dna-skill-chip{display:flex;align-items:center;gap:4px;padding:5px 10px;border:1.5px solid #e2e8f0;border-radius:14px;font-size:12px;font-weight:500;cursor:pointer;color:#4a5568;transition:.2s}
+.dna-skill-chip:has(input:checked){border-color:#667eea;background:#f0f4ff;color:#667eea}
+.dna-skill-chip input{display:none}
+.dna-helix{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.helix-dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);animation:helixBounce 1s infinite ease-in-out}
+@keyframes helixBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.2)}}
+.dna-banner{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);border-radius:16px;padding:28px 32px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;color:white}
+.dna-code{font-size:22px;font-weight:800;letter-spacing:2px;font-family:monospace;background:linear-gradient(135deg,#667eea,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.dna-trait-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.trait-label{font-size:12px;font-weight:600;color:#4a5568;width:150px;flex-shrink:0}
+.trait-bar-wrap{flex:1;background:#f0f4ff;border-radius:99px;height:10px}
+.trait-bar{height:100%;border-radius:99px;transition:width 1s ease}
+.trait-pct{font-size:12px;font-weight:700;color:#667eea;width:36px;text-align:right}
+.career-dna-card{background:white;border-radius:12px;padding:18px;border:2px solid #f0f4ff;transition:.2s}
+.career-dna-card:hover{border-color:#667eea;transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.dna-match-bar{height:8px;border-radius:99px;background:linear-gradient(90deg,#667eea,#764ba2);margin:8px 0}
+.super-item{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#4a5568;margin-bottom:10px;padding:8px;background:#f7fafc;border-radius:8px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#4a5568;margin-bottom:6px}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+const token = getToken();
+if (!token) window.location.href = '/login';
+const s = getStudent();
+if (s) document.getElementById('avatarText').textContent = (s.full_name||'S').charAt(0).toUpperCase();
+
+const answers = {};
+
+function selectOpt(qId, btn, value) {
+  document.querySelectorAll(`#${qId} .dna-opt`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[qId] = value;
+}
+
+function updateSlider(input, valId) {
+  document.getElementById(valId).textContent = input.value;
+}
+
+async function generateDNA() {
+  const techSkills = [...document.querySelectorAll('input[type="checkbox"]:checked')].map(e=>e.value);
+  const ratings = {
+    analytical: parseInt(document.getElementById('r1').value),
+    creativity: parseInt(document.getElementById('r2').value),
+    communication: parseInt(document.getElementById('r3').value),
+    leadership: parseInt(document.getElementById('r4').value),
+    learning: parseInt(document.getElementById('r5').value),
+    focus: parseInt(document.getElementById('r6').value),
+    risk: parseInt(document.getElementById('r7').value),
+    empathy: parseInt(document.getElementById('r8').value),
+  };
+
+  document.getElementById('dnaForm').style.display = 'none';
+  document.getElementById('dnaLoading').style.display = 'block';
+
+  const msgs = [
+    '100+ parameters analyze ho rahe hain...',
+    'Personality traits calculate ho rahe hain...',
+    'Career match engine chal raha hai...',
+    'Unique DNA code generate ho raha hai...',
+    'AI insight prepare ho rahi hai...',
+  ];
+  let mi = 0;
+  const interval = setInterval(() => {
+    document.getElementById('dnaLoadingMsg').textContent = msgs[mi % msgs.length];
+    mi++;
+  }, 1200);
+
+  const prompt = `You are an expert career psychologist. Generate a unique Career DNA for this student.
+
+Student: ${s?.full_name || 'Student'}
+Degree: ${s?.current_degree || 'B.Tech'}
+
+Self-ratings (out of 10):
+- Analytical Thinking: ${ratings.analytical}
+- Creativity: ${ratings.creativity}
+- Communication: ${ratings.communication}
+- Leadership: ${ratings.leadership}
+- Learning Speed: ${ratings.learning}
+- Focus & Consistency: ${ratings.focus}
+- Risk Taking: ${ratings.risk}
+- Empathy: ${ratings.empathy}
+
+Behavior Patterns:
+- Problem solving: ${answers.q1 || 'analytical'}
+- Work style: ${answers.q2 || 'mixed'}
+- Under pressure: ${answers.q3 || 'calm'}
+- Long term goal: ${answers.q4 || 'expert'}
+- Learning style: ${answers.q5 || 'practical'}
+
+Technical Skills: ${techSkills.join(', ') || 'Basic'}
+
+Generate Career DNA in this EXACT JSON format (no markdown):
+{
+  "dna_code": "ANALYTICAL-CREATIVE-SYSTEMATIC",
+  "personality": "The Strategic Problem Solver",
+  "uniqueness_score": 87,
+  "traits": [
+    {"name": "Analytical Thinking", "score": 88, "color": "#667eea"},
+    {"name": "Creativity", "score": 72, "color": "#9f7aea"},
+    {"name": "Communication", "score": 75, "color": "#48bb78"},
+    {"name": "Leadership", "score": 65, "color": "#ed8936"},
+    {"name": "Learning Agility", "score": 90, "color": "#4299e1"},
+    {"name": "Focus", "score": 82, "color": "#e53e3e"},
+    {"name": "Risk Appetite", "score": 58, "color": "#ecc94b"},
+    {"name": "Empathy", "score": 70, "color": "#fc8181"}
+  ],
+  "career_matches": [
+    {"title": "Data Scientist", "match": 94, "reason": "Analytical + Creative combo perfect hai", "domain": "IT/Data"},
+    {"title": "Product Manager", "match": 88, "reason": "Strategy + Communication skills", "domain": "Business"},
+    {"title": "Business Analyst", "match": 82, "reason": "Problem solving + Data skills", "domain": "IT/Business"}
+  ],
+  "superpowers": ["Deep analytical thinking jo complex problems solve karta hai", "Fast learning ability jo new domains mein help karta hai", "Systematic approach jo quality ensure karta hai"],
+  "growth_areas": ["Public speaking aur presentation skills improve karo", "Leadership opportunities dhundho", "Risk lene ki practice karo"],
+  "unique_traits": ["Rare combination of analytical + creative thinking", "High learning agility with systematic approach", "Detail-oriented yet big-picture thinker"],
+  "insight": "Detailed personalized Career DNA insight in Hindi/English mix..."
+}`;
+
+  try {
+    const res = await fetch('/api/chatbot/message', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({message:prompt, history:[], student_name:s?.full_name||'Student'})
+    });
+    const data = await res.json();
+    clearInterval(interval);
+    const match = data.reply.match(/\{.*\}/s);
+    const dna = match ? JSON.parse(match[0]) : getFallbackDNA(ratings);
+    renderDNA(dna);
+  } catch(e) {
+    clearInterval(interval);
+    renderDNA(getFallbackDNA(ratings));
+  }
+}
+
+function getFallbackDNA(r) {
+  const top = Object.entries(r).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>k.toUpperCase());
+  return {
+    dna_code: top.join('-'),
+    personality: 'The Balanced Achiever',
+    uniqueness_score: Math.round((Object.values(r).reduce((a,b)=>a+b,0)/80)*100),
+    traits: [
+      {name:'Analytical Thinking',score:r.analytical*10,color:'#667eea'},
+      {name:'Creativity',score:r.creativity*10,color:'#9f7aea'},
+      {name:'Communication',score:r.communication*10,color:'#48bb78'},
+      {name:'Leadership',score:r.leadership*10,color:'#ed8936'},
+      {name:'Learning Agility',score:r.learning*10,color:'#4299e1'},
+      {name:'Focus',score:r.focus*10,color:'#e53e3e'},
+      {name:'Risk Appetite',score:r.risk*10,color:'#ecc94b'},
+      {name:'Empathy',score:r.empathy*10,color:'#fc8181'},
+    ],
+    career_matches: [
+      {title:'Software Engineer',match:85,reason:'Technical aptitude strong hai',domain:'IT'},
+      {title:'Data Analyst',match:78,reason:'Analytical thinking + learning speed',domain:'Data'},
+      {title:'Business Analyst',match:72,reason:'Problem solving aur communication',domain:'Business'},
+    ],
+    superpowers: ['Strong analytical mind jo data se insights nikaal sakta hai','Fast learner jo new technologies quickly adopt karta hai','Systematic approach jo reliable results deta hai'],
+    growth_areas: ['Public speaking practice karo','More leadership roles lo','Risk lena seekho calculated way mein'],
+    unique_traits: ['Analytical aur empathetic dono — rare combination!','High learning agility','Systematic yet creative thinker'],
+    insight: `Namaste ${s?.full_name||'Student'}! 🧬\n\nTumhara Career DNA analyze karne ke baad main ek unique pattern dekh raha hoon. Tumhare paas analytical thinking aur learning agility ka powerful combination hai jo tumhe data-driven roles ke liye perfect banata hai.\n\nTumhara DNA suggest karta hai ki tum aise careers mein best perform karoge jahan problem-solving, data analysis, aur continuous learning ki zaroorat ho.\n\nNext Steps:\n1. Technical skills strengthen karo\n2. Real projects banao portfolio ke liye\n3. Internship apply karo\n4. Network banao LinkedIn pe\n\nYaad rakho — tumhara DNA unique hai! 💪`
+  };
+}
+
+function renderDNA(dna) {
+  document.getElementById('dnaLoading').style.display  = 'none';
+  document.getElementById('dnaResults').style.display  = 'block';
+
+  document.getElementById('dnaCode').textContent        = dna.dna_code;
+  document.getElementById('dnaPersonality').textContent = dna.personality;
+  document.getElementById('dnaScore').textContent       = dna.uniqueness_score;
+
+  // Radar Chart
+  const ctx = document.getElementById('dnaChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: dna.traits.map(t => t.name),
+      datasets: [{
+        label: 'Your DNA',
+        data: dna.traits.map(t => t.score),
+        backgroundColor: 'rgba(102,126,234,0.15)',
+        borderColor: '#667eea',
+        borderWidth: 2.5,
+        pointBackgroundColor: dna.traits.map(t => t.color),
+        pointRadius: 6,
+        pointHoverRadius: 8,
+      }]
+    },
+    options: {
+      scales: { r: { min:0, max:100, ticks:{display:false}, grid:{color:'#f0f4ff'}, pointLabels:{font:{size:11}} } },
+      plugins: { legend:{display:false} }
+    }
+  });
+
+  // Traits
+  document.getElementById('dnaTraits').innerHTML = dna.traits.map(t => `
+    <div class="dna-trait-row">
+      <div class="trait-label">${t.name}</div>
+      <div class="trait-bar-wrap"><div class="trait-bar" style="width:${t.score}%;background:${t.color}"></div></div>
+      <div class="trait-pct">${t.score}%</div>
+    </div>`).join('');
+
+  // Career matches
+  document.getElementById('dnaCareerMatches').innerHTML = dna.career_matches.map((c,i) => `
+    <div class="career-dna-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:11px;background:#f0f4ff;color:#667eea;padding:2px 8px;border-radius:10px;font-weight:600">${c.domain}</span>
+        <span style="font-size:11px;background:${c.match>=90?'#f0fff4':'#fffaf0'};color:${c.match>=90?'#276749':'#c05621'};padding:2px 8px;border-radius:10px;font-weight:700">${i===0?'🥇 Best':'i===1?🥈 Great':'🥉 Good'} ${c.match}%</span>
+      </div>
+      <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:6px">${c.title}</div>
+      <div class="dna-match-bar" style="width:${c.match}%"></div>
+      <div style="font-size:12px;color:#718096;margin-top:6px">${c.reason}</div>
+      </div>`).join('');
+
+  // Superpowers
+  document.getElementById('dnaSuperPowers').innerHTML = (dna.superpowers||[]).map(s=>`<div class="super-item"><span>⚡</span><span>${s}</span></div>`).join('');
+  document.getElementById('dnaGrowth').innerHTML      = (dna.growth_areas||[]).map(s=>`<div class="super-item"><span>📈</span><span>${s}</span></div>`).join('');
+  document.getElementById('dnaUnique').innerHTML      = (dna.unique_traits||[]).map(s=>`<div class="super-item"><span>🌟</span><span>${s}</span></div>`).join('');
+
+  // Insight
+  document.getElementById('dnaInsight').innerHTML = (dna.insight||'').replace(/\n/g,'<br/>');
+
+  // Save to localStorage
+  localStorage.setItem('careerDNA', JSON.stringify(dna));
+  window.scrollTo(0,0);
+}
+
+function shareDNA() {
+  const dna = JSON.parse(localStorage.getItem('careerDNA')||'{}');
+  const text = `🧬 Mera Career DNA: ${dna.dna_code}\n👤 ${dna.personality}\n🎯 Uniqueness Score: ${dna.uniqueness_score}/100\n\nKaushalSetu AI pe apna DNA discover karo!`;
+  if (navigator.share) navigator.share({title:'My Career DNA', text});
+  else { navigator.clipboard.writeText(text); alert('DNA copied to clipboard! Share karo! 🧬'); }
+}
+
+function resetDNA() {
+  document.getElementById('dnaResults').style.display = 'none';
+  document.getElementById('dnaForm').style.display    = 'block';
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>

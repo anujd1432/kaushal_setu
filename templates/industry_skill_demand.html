@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industry Skill Demand Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0e0d;
+    --panel:#121613;
+    --panel-2:#171c19;
+    --line:#25302a;
+    --text:#e3f0ea;
+    --text-dim:#7e9088;
+    --high:#3ddc84;
+    --medium:#e0b93e;
+    --low:#e0483c;
+    --accent:#3ddc84;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:28px 18px 80px;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+
+  header{margin-bottom:22px;}
+  .kicker{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; color:var(--accent);
+    letter-spacing:0.06em; margin-bottom:8px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .live-dot{width:7px; height:7px; border-radius:50%; background:var(--accent); animation:pulse 1.4s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  h1{font-size:24px; margin:0 0 8px; line-height:1.2;}
+  header p{color:var(--text-dim); font-size:13.5px; max-width:52ch;}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:16px;
+  }
+
+  .field-row{display:flex; gap:12px; flex-wrap:wrap;}
+  .field{flex:1; min-width:180px;}
+  label{display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; font-family:'JetBrains Mono', monospace;}
+  input{
+    width:100%; background:var(--panel-2); border:1px solid var(--line);
+    border-radius:6px; padding:10px 12px; color:var(--text);
+    font-family:inherit; font-size:14px;
+  }
+  input:focus{outline:none; border-color:var(--accent);}
+
+  button.run-btn{
+    margin-top:14px; width:100%;
+    background:var(--accent); color:#08120d;
+    border:none; border-radius:6px; padding:13px;
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:13.5px;
+    letter-spacing:0.02em; cursor:pointer;
+  }
+  button.run-btn:disabled{opacity:0.5; cursor:wait;}
+
+  /* ---- results ---- */
+  #results{display:none;}
+
+  .ticker-header{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;
+  }
+  .ticker-title{font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text-dim);}
+  .cohort-badge{
+    font-family:'JetBrains Mono', monospace; font-size:11px;
+    padding:3px 9px; border-radius:4px;
+    background:rgba(61,220,132,0.1); color:var(--accent);
+  }
+  .cohort-badge.unavailable{background:rgba(224,72,60,0.1); color:var(--low);}
+
+  .verdict-box{
+    font-size:14px; line-height:1.6; color:var(--text);
+    border-left:3px solid var(--accent);
+    padding-left:14px; margin-bottom:18px;
+  }
+
+  .skill-row{
+    display:grid;
+    grid-template-columns: 1.3fr 90px 90px 90px;
+    align-items:center;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+  }
+  .skill-row:last-child{border-bottom:none;}
+  .skill-row-head{
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--text-dim);
+    text-transform:uppercase; letter-spacing:0.04em;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+  }
+  .skill-name{font-weight:600;}
+  .skill-cat{font-size:11px; color:var(--text-dim); font-family:'JetBrains Mono', monospace;}
+
+  .demand-tag{
+    font-family:'JetBrains Mono', monospace; font-size:11px;
+    padding:3px 8px; border-radius:4px; text-align:center;
+  }
+  .demand-tag.high{background:rgba(61,220,132,0.12); color:var(--high);}
+  .demand-tag.medium{background:rgba(224,185,62,0.12); color:var(--medium);}
+  .demand-tag.low{background:rgba(224,72,60,0.12); color:var(--low);}
+
+  .ready-bar-wrap{
+    width:100%; height:6px; background:var(--panel-2); border-radius:3px; overflow:hidden;
+  }
+  .ready-bar{height:100%; background:var(--accent);}
+  .ready-pct{font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--text-dim); text-align:right; display:block; margin-top:3px;}
+  .ready-na{font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-dim); text-align:center;}
+
+  .why-line{
+    grid-column:1 / -1;
+    font-size:12px; color:var(--text-dim);
+    margin-top:-4px; padding-left:2px;
+  }
+
+  .emerging-box{
+    margin-top:16px;
+    background:var(--panel-2);
+    border:1px dashed var(--accent);
+    border-radius:8px;
+    padding:14px 16px;
+  }
+  .emerging-title{font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--accent); margin-bottom:8px;}
+  .emerging-chip{
+    display:inline-block; font-size:12.5px; background:rgba(61,220,132,0.08);
+    color:var(--accent); border-radius:4px; padding:3px 9px; margin:0 6px 6px 0;
+  }
+
+  .loading{
+    display:none; text-align:center; padding:30px 0;
+    color:var(--text-dim); font-family:'JetBrains Mono', monospace; font-size:12.5px;
+  }
+
+  .fallback-note{
+    text-align:center; font-size:11.5px; color:var(--text-dim);
+    margin-top:8px; font-family:'JetBrains Mono', monospace;
+  }
+
+  @media(max-width:560px){
+    .skill-row{grid-template-columns: 1fr 70px 70px;}
+    .skill-row > :nth-child(4){display:none;}
+    .skill-row-head > :nth-child(4){display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker"><span class="live-dot"></span> INDUSTRY SKILL DEMAND ENGINE</div>
+    <h1>What the market actually wants right now.</h1>
+    <p>Enter a role. See live-ranked skill demand, then check it against how many of your own students already have it.</p>
+  </header>
+
+  <div class="panel">
+    <div class="field-row">
+      <div class="field">
+        <label>ROLE_TITLE</label>
+        <input id="roleTitle" placeholder="e.g. Data Analyst">
+      </div>
+      <div class="field">
+        <label>DOMAIN</label>
+        <input id="domain" placeholder="e.g. IT / Data Science">
+      </div>
+    </div>
+    <button class="run-btn" id="runBtn" onclick="runAnalysis()">▸ RUN DEMAND SCAN</button>
+  </div>
+
+  <div class="loading" id="loadingBox">Pulling live skill demand signal…</div>
+
+  <div id="results">
+    <div class="panel">
+      <div class="ticker-header">
+        <div class="ticker-title" id="tickerTitle"></div>
+        <div class="cohort-badge" id="cohortBadge"></div>
+      </div>
+      <div class="verdict-box" id="verdictText"></div>
+
+      <div class="skill-row skill-row-head">
+        <div>SKILL</div>
+        <div style="text-align:center;">DEMAND</div>
+        <div style="text-align:center;">READY</div>
+        <div></div>
+      </div>
+      <div id="skillRows"></div>
+    </div>
+
+    <div class="emerging-box" id="emergingBox" style="display:none;">
+      <div class="emerging-title">▲ EMERGING — WATCH THESE NEXT</div>
+      <div id="emergingChips"></div>
+    </div>
+
+    <div class="fallback-note" id="fallbackNote" style="display:none;">Showing fallback demand data — live AI service didn't respond in time.</div>
+  </div>
+
+</div>
+
+<script>
+async function runAnalysis(){
+  const roleTitle = document.getElementById("roleTitle").value.trim();
+  const domain = document.getElementById("domain").value.trim() || "General";
+  if(!roleTitle){
+    alert("Please enter a role title to scan.");
+    return;
+  }
+
+  const btn = document.getElementById("runBtn");
+  btn.disabled = true;
+  btn.textContent = "SCANNING…";
+  document.getElementById("loadingBox").style.display = "block";
+  document.getElementById("results").style.display = "none";
+
+  try{
+    const res = await fetch("/api/industry-skill-demand/analyze", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({role_title: roleTitle, domain: domain})
+    });
+    const data = await res.json();
+    renderResults(data);
+  }catch(e){
+    alert("Scan failed. Please try again.");
+  }finally{
+    document.getElementById("loadingBox").style.display = "none";
+    btn.disabled = false;
+    btn.textContent = "▸ RUN DEMAND SCAN";
+  }
+}
+
+function renderResults(data){
+  document.getElementById("tickerTitle").textContent = `${data.role_title.toUpperCase()} · ${data.domain.toUpperCase()}`;
+
+  const badge = document.getElementById("cohortBadge");
+  if(data.cohort_data_available){
+    badge.textContent = `LIVE COHORT DATA · N=${data.total_students}`;
+    badge.className = "cohort-badge";
+  }else{
+    badge.textContent = "NO COHORT DATA — AI DEMAND ONLY";
+    badge.className = "cohort-badge unavailable";
+  }
+
+  document.getElementById("verdictText").textContent = data.verdict || "";
+
+  const rows = document.getElementById("skillRows");
+  rows.innerHTML = "";
+  (data.skills || []).forEach(s => {
+    const demandClass = (s.demand_level || "Medium").toLowerCase();
+    const row = document.createElement("div");
+    row.className = "skill-row";
+
+    let readyCell;
+    if(s.students_ready_pct === null || s.students_ready_pct === undefined){
+      readyCell = `<div class="ready-na">N/A</div>`;
+    }else{
+      readyCell = `
+        <div>
+          <div class="ready-bar-wrap"><div class="ready-bar" style="width:${s.students_ready_pct}%"></div></div>
+          <span class="ready-pct">${s.students_ready_pct}%</span>
+        </div>`;
+    }
+
+    row.innerHTML = `
+      <div>
+        <div class="skill-name">${escapeHtml(s.skill)}</div>
+        <div class="skill-cat">${escapeHtml(s.category || "")}</div>
+      </div>
+      <div class="demand-tag ${demandClass}">${escapeHtml(s.demand_level)}</div>
+      ${readyCell}
+      <div></div>
+      <div class="why-line">${escapeHtml(s.why_it_matters || "")}</div>
+    `;
+    rows.appendChild(row);
+  });
+
+  const emerging = data.emerging_skills || [];
+  if(emerging.length){
+    document.getElementById("emergingBox").style.display = "block";
+    document.getElementById("emergingChips").innerHTML = emerging
+      .map(e => `<span class="emerging-chip">${escapeHtml(e)}</span>`).join("");
+  }else{
+    document.getElementById("emergingBox").style.display = "none";
+  }
+
+  document.getElementById("fallbackNote").style.display = data.fallback ? "block" : "none";
+  document.getElementById("results").style.display = "block";
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str || "";
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>

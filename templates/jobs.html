@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jobs — KaushalSetu AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🎯</span> KaushalSetu AI</div>
+  <div class="nav-links">
+    <a href="/dashboard">🏠 Home</a>
+    <a href="/internships-page">💼 Internships</a>
+    <a href="/careers-page">🚀 Careers</a>
+    <a href="/scholarships-page">🎓 Scholarships</a>
+    <a href="/jobs" class="active">🏢 Jobs</a>
+    <a href="/chatbot">🤖 AI Chat</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar" id="avatarText">S</div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <div class="page-title">🏢 Job Recommendations</div>
+  <div class="page-sub">AI se personalized job matches — real data from top companies!</div>
+
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+    <div class="j-stat blue"><div style="font-size:26px;font-weight:700" id="totalJobs">—</div><div style="font-size:12px;opacity:.8">Total Jobs</div></div>
+    <div class="j-stat green"><div style="font-size:26px;font-weight:700" id="freshJobs">—</div><div style="font-size:12px;opacity:.8">Fresher Jobs</div></div>
+    <div class="j-stat orange"><div style="font-size:26px;font-weight:700" id="remoteJobs">—</div><div style="font-size:12px;opacity:.8">Remote Jobs</div></div>
+    <div class="j-stat purple"><div style="font-size:26px;font-weight:700" id="topCompanies">50+</div><div style="font-size:12px;opacity:.8">Top Companies</div></div>
+  </div>
+
+  <!-- AI Match Banner -->
+  <div class="ai-match-banner" id="aiBanner">
+    <div>
+      <div style="font-size:13px;opacity:.8;margin-bottom:6px">🤖 AI Job Matching — Real Database</div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">5,000+ Real Jobs Available!</h3>
+      <p style="font-size:13px;opacity:.85">Aapki skills aur profile ke basis pe best matches dhunde ja rahe hain</p>
+    </div>
+    <button onclick="getAIRecommendations()" class="ai-match-btn" id="aiMatchBtn">
+      🤖 AI Se Best Jobs Dhundho
+    </button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:280px 1fr;gap:24px">
+    <!-- Filters -->
+    <div>
+      <div class="filter-card">
+        <div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:14px">🔍 Filters</div>
+
+        <div class="filter-section">
+          <label class="filter-label">Search</label>
+          <input id="jobSearch" class="filter-input" placeholder="Role, company, skill..." oninput="loadJobs()"/>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Domain</label>
+          <select id="domainFilter" class="filter-select" onchange="loadJobs()">
+            <option value="">All Domains</option>
+            <option>IT/Software</option>
+            <option>E-Commerce</option>
+            <option>FinTech</option>
+            <option>Finance</option>
+            <option>Consulting</option>
+            <option>EdTech</option>
+            <option>Healthcare</option>
+            <option>Engineering</option>
+            <option>Media</option>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Experience</label>
+          <select id="expFilter" class="filter-select" onchange="loadJobs()">
+            <option value="">All Levels</option>
+            <option value="Fresher">Fresher</option>
+            <option value="Junior">Junior (1-2 yrs)</option>
+            <option value="Mid">Mid (2-4 yrs)</option>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Mode</label>
+          <select id="modeFilter" class="filter-select" onchange="loadJobs()">
+            <option value="">All Modes</option>
+            <option>Remote</option>
+            <option>Hybrid</option>
+            <option>On-site</option>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Location</label>
+          <select id="locationFilter" class="filter-select" onchange="loadJobs()">
+            <option value="">All India</option>
+            <option>Bangalore</option>
+            <option>Mumbai</option>
+            <option>Delhi/NCR</option>
+            <option>Hyderabad</option>
+            <option>Pune</option>
+            <option>Chennai</option>
+            <option>Remote</option>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <label class="filter-label">Min Salary (LPA)</label>
+          <input id="salMin" type="number" placeholder="e.g. 5" class="filter-input" oninput="loadJobs()"/>
+        </div>
+
+        <button onclick="resetFilters()" style="width:100%;padding:9px;background:#f7fafc;border:2px solid #e2e8f0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:#718096;margin-top:8px">Reset Filters</button>
+      </div>
+
+      <!-- Adzuna Live Jobs -->
+      <div class="filter-card" style="margin-top:16px">
+        <div style="font-size:13px;font-weight:700;color:#1a1a2e;margin-bottom:10px">🌐 Live Jobs (Adzuna API)</div>
+        <input id="adzunaSearch" class="filter-input" placeholder="Search live jobs..." style="margin-bottom:8px"/>
+        <button onclick="searchAdzuna()" class="btn-primary" style="width:100%;padding:9px;font-size:13px">🔍 Live Search</button>
+        <div id="adzunaResults" style="margin-top:10px"></div>
+      </div>
+
+      <!-- Saved Jobs -->
+      <div class="filter-card" style="margin-top:16px">
+        <div style="font-size:13px;font-weight:700;color:#1a1a2e;margin-bottom:10px">🔖 Saved Jobs (<span id="savedCount">0</span>)</div>
+        <div id="savedJobsList" style="font-size:12px;color:#a0aec0">Koi saved job nahi</div>
+      </div>
+    </div>
+
+    <!-- Jobs List -->
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:14px;color:#718096"><span id="jobCount">0</span> jobs found</div>
+        <select id="sortJobs" class="filter-select" onchange="loadJobs()" style="width:auto">
+          <option value="new">🕐 Newest First</option>
+          <option value="salary">💰 Highest Salary</option>
+          <option value="rating">⭐ Top Rated</option>
+        </select>
+      </div>
+
+      <div id="jobsList"></div>
+
+      <!-- Pagination -->
+      <div id="jobPagination" style="display:flex;justify-content:center;gap:8px;margin-top:20px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Job Detail Modal -->
+<div id="jobModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:28px;max-width:620px;width:90%;max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+      <div id="jm-badge"></div>
+      <button onclick="closeJobModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#a0aec0">✕</button>
+    </div>
+    <div id="jm-content"></div>
+  </div>
+</div>
+
+<style>
+.j-stat{border-radius:14px;padding:18px 20px;color:white;text-align:center}
+.j-stat.blue{background:linear-gradient(135deg,#667eea,#764ba2)}
+.j-stat.green{background:linear-gradient(135deg,#48bb78,#38a169)}
+.j-stat.orange{background:linear-gradient(135deg,#ed8936,#dd6b20)}
+.j-stat.purple{background:linear-gradient(135deg,#9f7aea,#805ad5)}
+.ai-match-banner{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:14px;padding:24px 28px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;color:white}
+.ai-match-btn{padding:12px 24px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.filter-card{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.filter-section{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #f7fafc}
+.filter-label{display:block;font-size:11px;font-weight:700;color:#4a5568;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.filter-input{width:100%;padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;box-sizing:border-box}
+.filter-input:focus{border-color:#667eea}
+.filter-select{width:100%;padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;cursor:pointer}
+.job-card{background:white;border-radius:14px;padding:20px;margin-bottom:14px;border:1px solid #f0f4ff;transition:.2s;position:relative}
+.job-card:hover{border-color:#667eea;box-shadow:0 4px 16px rgba(0,0,0,.08);transform:translateY(-1px)}
+.job-logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.jtag{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:500;margin:2px}
+.jtag-blue{background:#ebf8ff;color:#2c5282}
+.jtag-green{background:#f0fff4;color:#276749}
+.jtag-orange{background:#fffaf0;color:#c05621}
+.jtag-purple{background:#faf5ff;color:#6b46c1}
+.jtag-gray{background:#f7fafc;color:#4a5568}
+.apply-btn{padding:9px 18px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.save-btn{padding:9px 12px;background:white;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;cursor:pointer;transition:.2s}
+.save-btn.saved{background:#f0f4ff;border-color:#667eea;color:#667eea}
+.page-btn{padding:8px 14px;border:2px solid #e2e8f0;border-radius:8px;background:white;cursor:pointer;font-size:13px;font-weight:600;color:#4a5568;transition:.2s}
+.page-btn.active,.page-btn:hover{background:#667eea;color:white;border-color:#667eea}
+.live-job-item{padding:10px;background:#f7fafc;border-radius:8px;margin-bottom:8px;font-size:12px}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+const token = getToken();
+if (!token) window.location.href = '/login';
+const s = getStudent();
+if (s) document.getElementById('avatarText').textContent = (s.full_name||'S').charAt(0).toUpperCase();
+
+let savedJobs   = JSON.parse(localStorage.getItem('savedJobs')||'[]');
+let currentPage = 1;
+const perPage   = 10;
+
+// Load jobs from DB
+async function loadJobs(page=currentPage) {
+  currentPage = page;
+  const search   = document.getElementById('jobSearch').value;
+  const domain   = document.getElementById('domainFilter').value;
+  const exp      = document.getElementById('expFilter').value;
+  const mode     = document.getElementById('modeFilter').value;
+  const location = document.getElementById('locationFilter').value;
+  const salMin   = document.getElementById('salMin').value;
+  const sort     = document.getElementById('sortJobs').value;
+
+  let url = `/api/jobs?page=${page}&per_page=${perPage}`;
+  if (search)   url += `&search=${encodeURIComponent(search)}`;
+  if (domain)   url += `&domain=${encodeURIComponent(domain)}`;
+  if (exp)      url += `&exp_level=${encodeURIComponent(exp)}`;
+  if (mode)     url += `&mode=${encodeURIComponent(mode)}`;
+  if (location) url += `&location=${encodeURIComponent(location)}`;
+  if (salMin)   url += `&sal_min=${salMin}`;
+  if (sort)     url += `&sort=${sort}`;
+
+  document.getElementById('jobsList').innerHTML = '<div class="loading" style="text-align:center;padding:40px"><div class="spinner"></div> Jobs load ho rahi hain...</div>';
+
+  try {
+    const res  = await fetch(url);
+    const data = await res.json();
+    renderJobs(data.data||[], data.total||0);
+    renderPagination(data.total||0, page);
+
+    // Update stats on first load
+    if (page === 1 && !search && !domain) {
+      document.getElementById('jobCount').textContent    = (data.total||0).toLocaleString('en-IN');
+      document.getElementById('totalJobs').textContent   = (data.total||0).toLocaleString('en-IN');
+    } else {
+      document.getElementById('jobCount').textContent = data.total||0;
+    }
+  } catch(e) {
+    document.getElementById('jobsList').innerHTML = '<div style="text-align:center;padding:40px;color:#e53e3e">❌ Jobs load nahi hui. Server check karo!</div>';
+  }
+}
+
+async function loadStats() {
+  try {
+    const res  = await fetch('/api/jobs/stats');
+    const data = await res.json();
+    document.getElementById('totalJobs').textContent  = (data.total||0).toLocaleString('en-IN');
+    document.getElementById('freshJobs').textContent  = (data.fresher||0).toLocaleString('en-IN');
+    document.getElementById('remoteJobs').textContent = (data.remote||0).toLocaleString('en-IN');
+  } catch(e) {}
+}
+
+function renderJobs(jobs, total) {
+  if (!jobs.length) {
+    document.getElementById('jobsList').innerHTML = `
+      <div style="text-align:center;padding:60px;background:white;border-radius:14px;color:#a0aec0">
+        <div style="font-size:48px;margin-bottom:12px">😕</div>
+        <div style="font-size:16px;font-weight:600">Koi job nahi mili</div>
+        <div style="font-size:13px;margin-top:8px">Filters change karo</div>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('jobsList').innerHTML = jobs.map(j => {
+    const logo    = j.company.substring(0,2).toUpperCase();
+    const isSaved = savedJobs.includes(j.job_id);
+    const isNew   = new Date(j.posted_date) > new Date(Date.now() - 3*24*60*60*1000);
+    return `
+    <div class="job-card">
+      ${isNew ? '<span style="position:absolute;top:14px;left:20px;font-size:10px;background:#667eea;color:white;padding:2px 8px;border-radius:10px;font-weight:700">🆕 New</span>' : ''}
+      <div style="display:flex;gap:14px;align-items:flex-start;margin-top:${isNew?'18px':'0'}">
+        <div class="job-logo">${logo}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:2px;cursor:pointer" onclick="viewJob('${j.job_id}')">${j.title}</div>
+              <div style="font-size:13px;color:#718096">${j.company} • ${j.location}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:13px;font-weight:700;color:#276749">₹${j.salary_min_lpa}-${j.salary_max_lpa} LPA</div>
+              <div style="font-size:11px;color:#a0aec0">⭐ ${j.rating} rating</div>
+            </div>
+          </div>
+          <div class="job-tags" style="margin:8px 0">
+            <span class="jtag jtag-blue">${j.job_type}</span>
+            <span class="jtag jtag-green">${j.mode}</span>
+            <span class="jtag jtag-orange">${j.exp_level}</span>
+            <span class="jtag jtag-purple">${j.domain}</span>
+            ${j.openings > 1 ? `<span class="jtag jtag-gray">${j.openings} openings</span>` : ''}
+          </div>
+          <div style="font-size:12px;color:#718096;margin-bottom:8px">
+            🛠 ${(j.skills_required||'').split(',').slice(0,4).join(' • ')}
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;justify-content:space-between">
+            <div style="font-size:11px;color:#a0aec0">📅 Posted: ${j.posted_date} • Deadline: ${j.deadline}</div>
+            <div style="display:flex;gap:8px">
+              <button class="apply-btn" onclick="applyJob('${j.job_id}','${j.title}','${j.company}')">Apply Now →</button>
+              <button class="save-btn ${isSaved?'saved':''}" onclick="toggleSave('${j.job_id}',this)">${isSaved?'🔖 Saved':'🔖 Save'}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPagination(total, current) {
+  const pages = Math.ceil(total / perPage);
+  if (pages <= 1) { document.getElementById('jobPagination').innerHTML=''; return; }
+  let html = '';
+  if (current > 1) html += `<button class="page-btn" onclick="loadJobs(${current-1})">← Prev</button>`;
+  const start = Math.max(1, current-2);
+  const end   = Math.min(pages, current+2);
+  if (start > 1) html += `<button class="page-btn" onclick="loadJobs(1)">1</button><span>...</span>`;
+  for (let i=start; i<=end; i++)
+    html += `<button class="page-btn ${i===current?'active':''}" onclick="loadJobs(${i})">${i}</button>`;
+  if (end < pages) html += `<span>...</span><button class="page-btn" onclick="loadJobs(${pages})">${pages}</button>`;
+  if (current < pages) html += `<button class="page-btn" onclick="loadJobs(${current+1})">Next →</button>`;
+  document.getElementById('jobPagination').innerHTML = html;
+}
+
+function resetFilters() {
+  ['jobSearch','domainFilter','expFilter','modeFilter','locationFilter','salMin'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  loadJobs(1);
+}
+
+function toggleSave(id, btn) {
+  if (savedJobs.includes(id)) {
+    savedJobs = savedJobs.filter(j => j !== id);
+    btn.className = 'save-btn'; btn.textContent = '🔖 Save';
+  } else {
+    savedJobs.push(id);
+    btn.className = 'save-btn saved'; btn.textContent = '🔖 Saved';
+  }
+  localStorage.setItem('savedJobs', JSON.stringify(savedJobs));
+  updateSavedPanel();
+}
+
+function updateSavedPanel() {
+  document.getElementById('savedCount').textContent = savedJobs.length;
+  document.getElementById('savedJobsList').innerHTML = savedJobs.length ?
+    savedJobs.slice(0,5).map(id=>`<div style="font-size:12px;padding:4px 0;border-bottom:1px solid #f7fafc;color:#4a5568">${id}</div>`).join('') :
+    '<div style="font-size:12px;color:#a0aec0">Koi saved job nahi</div>';
+}
+
+function applyJob(id, title, company) {
+  const apps = JSON.parse(localStorage.getItem('jobApplications')||'[]');
+  if (apps.find(a=>a.id===id)) { alert(`Already applied for ${title}!`); return; }
+  apps.push({id, title, company, status:'Applied', date:new Date().toLocaleDateString('en-IN')});
+  localStorage.setItem('jobApplications', JSON.stringify(apps));
+  alert(`✅ Application submitted!\n\nJob: ${title}\nCompany: ${company}\n\nStatus: Under Review`);
+}
+
+async function viewJob(jobId) {
+  try {
+    const res = await fetch(`/api/jobs/${jobId}`);
+    const j   = await res.json();
+    document.getElementById('jm-badge').innerHTML = `<span style="font-size:12px;background:#f0f4ff;color:#667eea;padding:4px 12px;border-radius:10px;font-weight:600">${j.domain}</span>`;
+    document.getElementById('jm-content').innerHTML = `
+      <div style="display:flex;gap:14px;margin-bottom:20px">
+        <div class="job-logo" style="width:56px;height:56px;font-size:20px">${j.company.substring(0,2).toUpperCase()}</div>
+        <div>
+          <div style="font-size:20px;font-weight:700;color:#1a1a2e">${j.title}</div>
+          <div style="font-size:14px;color:#718096">${j.company} • ${j.location}</div>
+          <div style="font-size:13px;color:#48bb78;font-weight:600;margin-top:4px">₹${j.salary_min_lpa}-${j.salary_max_lpa} LPA • ⭐ ${j.rating}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+        <div style="background:#f7fafc;padding:12px;border-radius:10px"><div style="font-size:11px;color:#a0aec0">TYPE</div><div style="font-size:14px;font-weight:700">${j.job_type} • ${j.mode}</div></div>
+        <div style="background:#f7fafc;padding:12px;border-radius:10px"><div style="font-size:11px;color:#a0aec0">EXPERIENCE</div><div style="font-size:14px;font-weight:700">${j.exp_level}</div></div>
+        <div style="background:#f7fafc;padding:12px;border-radius:10px"><div style="font-size:11px;color:#a0aec0">OPENINGS</div><div style="font-size:14px;font-weight:700">${j.openings} positions</div></div>
+        <div style="background:#f7fafc;padding:12px;border-radius:10px"><div style="font-size:11px;color:#a0aec0">DEADLINE</div><div style="font-size:14px;font-weight:700">${j.deadline}</div></div>
+      </div>
+      <div style="margin-bottom:16px"><div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:8px">📋 Description</div><div style="font-size:13px;color:#4a5568;line-height:1.7;background:#f7fafc;padding:14px;border-radius:10px">${j.description}</div></div>
+      <div style="margin-bottom:20px"><div style="font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:8px">⚡ Required Skills</div><div style="display:flex;flex-wrap:wrap;gap:8px">${(j.skills_required||'').split(',').map(sk=>`<span style="background:#f0f4ff;color:#667eea;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600">${sk.trim()}</span>`).join('')}</div></div>
+      <div style="display:flex;gap:12px">
+        <button class="apply-btn" onclick="applyJob('${j.job_id}','${j.title}','${j.company}');closeJobModal()" style="flex:1;padding:12px">✅ Apply Now</button>
+        <button onclick="closeJobModal()" style="padding:12px 20px;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;background:white">Close</button>
+      </div>`;
+    document.getElementById('jobModal').style.display = 'flex';
+  } catch(e) {}
+}
+
+function closeJobModal() { document.getElementById('jobModal').style.display='none'; }
+
+// Adzuna API live search
+async function searchAdzuna() {
+  const q = document.getElementById('adzunaSearch').value.trim();
+  if (!q) { alert('Search term daalo!'); return; }
+
+  document.getElementById('adzunaResults').innerHTML = '<div style="font-size:12px;color:#718096;text-align:center;padding:8px">🔍 Searching live jobs...</div>';
+
+  try {
+    const res  = await fetch(`/api/jobs/live?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    if (!data.jobs?.length) {
+      document.getElementById('adzunaResults').innerHTML = '<div style="font-size:12px;color:#a0aec0;text-align:center;padding:8px">Koi live job nahi mili</div>';
+      return;
+    }
+    document.getElementById('adzunaResults').innerHTML = data.jobs.slice(0,5).map(j => `
+      <div class="live-job-item">
+        <div style="font-weight:700;color:#1a1a2e;margin-bottom:3px">${j.title}</div>
+        <div style="color:#718096;margin-bottom:4px">${j.company} • ${j.location}</div>
+        <div style="color:#276749;font-weight:600;margin-bottom:6px">${j.salary||'Salary not listed'}</div>
+        <a href="${j.url}" target="_blank" style="font-size:11px;background:#667eea;color:white;padding:4px 10px;border-radius:6px;text-decoration:none;font-weight:600">Apply →</a>
+      </div>`).join('');
+  } catch(e) {
+    document.getElementById('adzunaResults').innerHTML = '<div style="font-size:12px;color:#e53e3e;text-align:center;padding:8px">API error. Check .env mein ADZUNA keys!</div>';
+  }
+}
+
+async function getAIRecommendations() {
+  const btn = document.getElementById('aiMatchBtn');
+  btn.textContent = '⏳ Analyzing...'; btn.disabled = true;
+  try {
+    const res  = await fetch('/api/chatbot/message', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({
+        message:`Suggest top 3 entry-level jobs for:\nName: ${s?.full_name||'Student'}\nDegree: ${s?.current_degree||'B.Tech'}\nCity: ${s?.city||'India'}\nGive: job title, company type, salary range, why it matches. Keep concise.`,
+        history:[], student_name:s?.full_name||'Student'
+      })
+    });
+    const data = await res.json();
+    document.getElementById('aiBanner').innerHTML = `
+      <div style="flex:1">
+        <div style="font-size:12px;opacity:.7;margin-bottom:6px">🤖 AI Recommendations for ${s?.full_name||'You'}</div>
+        <div style="font-size:13px;line-height:1.7;white-space:pre-wrap">${data.reply}</div>
+      </div>
+      <button onclick="loadJobs(1)" style="padding:10px 16px;background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3);border-radius:8px;cursor:pointer;font-size:13px;margin-left:16px;white-space:nowrap">🔄 Refresh</button>`;
+  } catch(e) { btn.textContent='🤖 AI Se Best Jobs Dhundho'; btn.disabled=false; }
+}
+
+loadStats();
+loadJobs(1);
+updateSavedPanel();
+</script>
+</body>
+</html>

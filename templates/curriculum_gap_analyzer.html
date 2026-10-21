@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curriculum Gap Analyzer — KaushalSetu AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FDFCFA;
+    --paper-line:#E6E1D8;
+    --ink:#1F1F1F;
+    --ink-muted:#767065;
+    --red:#B0392B;
+    --red-bg:#FBEBE8;
+    --green:#2E7D46;
+    --green-bg:#EAF5EC;
+    --blue:#2551C9;
+    --blue-bg:#EBF0FC;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Inter',sans-serif;min-height:100vh;
+  }
+  a{color:inherit;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 40px;border-bottom:1px solid var(--paper-line);
+  }
+  .brand{font-family:'Source Serif 4',serif;font-weight:700;font-size:19px;}
+  .back-link{font-size:14px;color:var(--ink-muted);text-decoration:none;}
+  .back-link:hover{color:var(--ink);}
+
+  .hero{max-width:700px;margin:0 auto;padding:56px 24px 8px;text-align:center;}
+  .hero h1{
+    font-family:'Source Serif 4',serif;font-weight:700;font-size:36px;margin:0 0 14px;
+  }
+  .hero p{color:var(--ink-muted);font-size:16px;line-height:1.6;margin:0;}
+
+  .setup{max-width:680px;margin:44px auto 0;padding:0 24px 80px;}
+  .field-block{margin-bottom:22px;}
+  .field-block label{display:block;font-size:13.5px;color:var(--ink-muted);margin-bottom:8px;}
+  .field-block input, .field-block select, .field-block textarea{
+    width:100%;padding:13px 15px;border-radius:6px;border:1px solid var(--paper-line);
+    background:#fff;color:var(--ink);font-size:14.5px;font-family:'Inter',sans-serif;
+  }
+  .field-block textarea{
+    font-family:'Source Serif 4',serif;font-size:15px;line-height:1.6;min-height:220px;resize:vertical;
+  }
+  .field-block input:focus, .field-block select:focus, .field-block textarea:focus{
+    outline:2px solid var(--blue);outline-offset:1px;
+  }
+  .field-row{display:flex;gap:16px;flex-wrap:wrap;}
+  .field-row .field-block{flex:1;min-width:220px;}
+
+  .analyze-btn{
+    width:100%;padding:16px;border:none;border-radius:8px;
+    background:var(--ink);color:#fff;font-size:15.5px;font-weight:600;
+    cursor:pointer;font-family:'Inter',sans-serif;margin-top:6px;
+    transition:opacity .15s ease;
+  }
+  .analyze-btn:hover:not(:disabled){opacity:0.85;}
+  .analyze-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .error-box{
+    margin-top:16px;padding:14px 16px;border-radius:8px;
+    background:var(--red-bg);border:1px solid var(--red);color:var(--red);font-size:14px;display:none;
+  }
+
+  /* ---------- Loading ---------- */
+  .loading{display:none;flex-direction:column;align-items:center;gap:18px;padding:70px 20px;}
+  .pen-line{width:200px;height:2px;background:var(--paper-line);position:relative;overflow:hidden;}
+  .pen-line::after{
+    content:'';position:absolute;top:0;left:0;width:60px;height:2px;background:var(--red);
+    animation:underline 1.2s ease-in-out infinite;
+  }
+  @keyframes underline{0%{left:-60px;}50%{left:140px;}100%{left:-60px;}}
+  .loading p{color:var(--ink-muted);font-size:14.5px;margin:0;font-style:italic;}
+
+  /* ---------- Results ---------- */
+  .results{display:none;max-width:760px;margin:0 auto;padding:0 24px 100px;}
+
+  .grade-header{
+    display:flex;align-items:center;gap:28px;padding:28px 0;border-bottom:1px solid var(--paper-line);
+    margin-bottom:36px;flex-wrap:wrap;
+  }
+  .stamp{
+    width:96px;height:96px;border-radius:50%;border:4px double;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transform:rotate(-8deg);flex-shrink:0;font-family:'Source Serif 4',serif;
+  }
+  .stamp .score-num{font-size:28px;font-weight:700;line-height:1;}
+  .stamp .score-of{font-size:10px;letter-spacing:0.05em;margin-top:2px;}
+  .stamp.high{border-color:var(--green);color:var(--green);}
+  .stamp.mid{border-color:#B9862F;color:#B9862F;}
+  .stamp.low{border-color:var(--red);color:var(--red);}
+  .grade-verdict{flex:1;min-width:240px;}
+  .grade-verdict .label{font-size:12px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;}
+  .grade-verdict p{font-family:'Source Serif 4',serif;font-size:19px;line-height:1.5;margin:0;}
+
+  .section{margin-bottom:36px;}
+  .section h3{
+    font-family:'Source Serif 4',serif;font-weight:600;font-size:17px;margin:0 0 16px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .dot.green{background:var(--green);}
+  .dot.red{background:var(--red);}
+  .dot.blue{background:var(--blue);}
+
+  .annotated-item{
+    padding:14px 16px;border-radius:6px;margin-bottom:10px;font-size:14.5px;line-height:1.6;
+  }
+  .annotated-item.strength{background:var(--green-bg);border-left:3px solid var(--green);}
+  .annotated-item.gap{background:var(--red-bg);border-left:3px solid var(--red);}
+  .annotated-item.addition{background:var(--blue-bg);border-left:3px solid var(--blue);}
+  .annotated-item .item-title{font-weight:600;margin-bottom:4px;}
+  .annotated-item .item-meta{font-size:12.5px;color:var(--ink-muted);margin-top:6px;}
+  .urgency-tag{
+    display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;
+    background:var(--red);color:#fff;margin-left:8px;vertical-align:middle;
+  }
+
+  .outdated-list{list-style:none;padding:0;margin:0;}
+  .outdated-list li{
+    padding:10px 0;border-bottom:1px solid var(--paper-line);
+    font-family:'Source Serif 4',serif;font-size:15px;
+    text-decoration:line-through;text-decoration-color:var(--red);color:var(--ink-muted);
+  }
+
+  .cert-chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .cert-chip{
+    font-size:13px;padding:6px 14px;border-radius:999px;
+    background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue);
+  }
+
+  .action-list{margin:0;padding:0;list-style:none;counter-reset:step;}
+  .action-list li{
+    counter-increment:step;padding:12px 0 12px 36px;position:relative;
+    border-bottom:1px solid var(--paper-line);font-size:14.5px;line-height:1.6;
+  }
+  .action-list li::before{
+    content:counter(step);position:absolute;left:0;top:12px;width:22px;height:22px;
+    border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  .restart-btn{
+    margin-top:12px;background:transparent;border:1px solid var(--paper-line);
+    color:var(--ink-muted);padding:12px 24px;border-radius:8px;
+    cursor:pointer;font-size:14px;font-family:'Inter',sans-serif;
+  }
+  .restart-btn:hover{color:var(--ink);border-color:var(--ink-muted);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">KaushalSetu AI</div>
+  <a class="back-link" href="/dashboard">← Back to dashboard</a>
+</div>
+
+<div class="hero">
+  <h1>How well does your curriculum hold up?</h1>
+  <p>Paste your syllabus, pick the industry it's meant to prepare students for, and get an honest, specific review — like a second opinion from an industry panel.</p>
+</div>
+
+<div class="setup" id="setupView">
+  <div class="field-row">
+    <div class="field-block">
+      <label for="courseInput">Course / program name</label>
+      <input type="text" id="courseInput" placeholder="e.g. B.Tech CSE, BCA, B.Com">
+    </div>
+    <div class="field-block">
+      <label for="domainSelect">Target industry domain</label>
+      <select id="domainSelect">
+        <option>Software Development</option>
+        <option>Data Science & AI</option>
+        <option>Cybersecurity</option>
+        <option>Cloud Computing & DevOps</option>
+        <option>Digital Marketing</option>
+        <option>UI/UX Design</option>
+        <option>Business Analytics</option>
+        <option>Finance & Banking</option>
+        <option>Core Electronics / ECE</option>
+        <option>Mechanical / Manufacturing</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-block">
+    <label for="curriculumText">Paste your curriculum / syllabus</label>
+    <textarea id="curriculumText" placeholder="Paste subject names, unit topics, or the full syllabus text here — semester-wise if you have it."></textarea>
+  </div>
+
+  <button class="analyze-btn" id="analyzeBtn">Analyze alignment</button>
+  <div class="error-box" id="errorBox"></div>
+</div>
+
+<div class="loading" id="loadingView">
+  <div class="pen-line"></div>
+  <p id="loadingText">Reviewing curriculum against industry standards…</p>
+</div>
+
+<div class="results" id="resultsView">
+  <div class="grade-header">
+    <div class="stamp" id="scoreStamp">
+      <div class="score-num" id="scoreNum">—</div>
+      <div class="score-of">OUT OF 100</div>
+    </div>
+    <div class="grade-verdict">
+      <div class="label">Verdict</div>
+      <p id="verdictText"></p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3><span class="dot green"></span>What's already working</h3>
+    <div id="strengthsList"></div>
+  </div>
+
+  <div class="section">
+    <h3><span class="dot red"></span>Critical gaps</h3>
+    <div id="gapsList"></div>
+  </div>
+
+  <div class="section" id="outdatedSection">
+    <h3><span class="dot red"></span>Consider trimming</h3>
+    <ul class="outdated-list" id="outdatedList"></ul>
+  </div>
+
+  <div class="section">
+    <h3><span class="dot blue"></span>Recommended additions</h3>
+    <div id="additionsList"></div>
+  </div>
+
+  <div class="section">
+    <h3><span class="dot blue"></span>Complementary certifications</h3>
+    <div class="cert-chips" id="certChips"></div>
+  </div>
+
+  <div class="section">
+    <h3>Action plan for the curriculum committee</h3>
+    <ol class="action-list" id="actionList"></ol>
+  </div>
+
+  <button class="restart-btn" id="restartBtn">Analyze another curriculum</button>
+</div>
+
+<script>
+const loadingMessages = [
+  "Reviewing curriculum against industry standards…",
+  "Comparing topics to current job requirements…",
+  "Checking for outdated content…",
+  "Drafting recommendations…"
+];
+
+document.getElementById('analyzeBtn').addEventListener('click', async () => {
+  const errorBox = document.getElementById('errorBox');
+  errorBox.style.display = 'none';
+
+  const curriculumText = document.getElementById('curriculumText').value.trim();
+  if (!curriculumText || curriculumText.length < 30) {
+    errorBox.textContent = 'Paste a bit more of the curriculum — at least a few subject names or topics — so the review has something to work with.';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  document.getElementById('setupView').style.display = 'none';
+  document.getElementById('loadingView').style.display = 'flex';
+
+  let msgIndex = 0;
+  const loadingText = document.getElementById('loadingText');
+  const msgInterval = setInterval(() => {
+    msgIndex = (msgIndex + 1) % loadingMessages.length;
+    loadingText.textContent = loadingMessages[msgIndex];
+  }, 1400);
+
+  try {
+    const response = await fetch('/api/curriculum-gap/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        curriculum_text: curriculumText,
+        industry_domain: document.getElementById('domainSelect').value,
+        course_name: document.getElementById('courseInput').value || 'General Course'
+      })
+    });
+
+    if (!response.ok) throw new Error('Analysis failed. Please try again.');
+    const data = await response.json();
+    if (data.error) throw new Error(data.error);
+
+    clearInterval(msgInterval);
+    renderResults(data);
+  } catch (err) {
+    clearInterval(msgInterval);
+    document.getElementById('loadingView').style.display = 'none';
+    document.getElementById('setupView').style.display = 'block';
+    errorBox.textContent = err.message || 'Something went wrong. Please try again.';
+    errorBox.style.display = 'block';
+  }
+});
+
+function renderResults(data) {
+  document.getElementById('loadingView').style.display = 'none';
+  document.getElementById('resultsView').style.display = 'block';
+
+  const score = data.alignment_score ?? 0;
+  const stamp = document.getElementById('scoreStamp');
+  stamp.classList.add(score >= 75 ? 'high' : score >= 50 ? 'mid' : 'low');
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('verdictText').textContent = data.verdict || '';
+
+  document.getElementById('strengthsList').innerHTML =
+    (data.matched_strengths || []).map(s => `
+      <div class="annotated-item strength">${s}</div>
+    `).join('') || '<p style="color:var(--ink-muted);font-size:14px;">None identified.</p>';
+
+  document.getElementById('gapsList').innerHTML =
+    (data.critical_gaps || []).map(g => `
+      <div class="annotated-item gap">
+        <div class="item-title">${g.topic}<span class="urgency-tag">${g.urgency || 'Medium'}</span></div>
+        ${g.why_it_matters}
+      </div>
+    `).join('') || '<p style="color:var(--ink-muted);font-size:14px;">No critical gaps identified.</p>';
+
+  const outdated = data.outdated_topics || [];
+  if (outdated.length) {
+    document.getElementById('outdatedList').innerHTML = outdated.map(t => `<li>${t}</li>`).join('');
+  } else {
+    document.getElementById('outdatedSection').style.display = 'none';
+  }
+
+  document.getElementById('additionsList').innerHTML =
+    (data.recommended_additions || []).map(a => `
+      <div class="annotated-item addition">
+        <div class="item-title">${a.module}</div>
+        ${a.reason}
+        <div class="item-meta">Suggested: ${a.suggested_semester}</div>
+      </div>
+    `).join('') || '<p style="color:var(--ink-muted);font-size:14px;">No additions suggested.</p>';
+
+  document.getElementById('certChips').innerHTML =
+    (data.certification_suggestions || []).map(c => `<span class="cert-chip">${c}</span>`).join('');
+
+  document.getElementById('actionList').innerHTML =
+    (data.action_plan || []).map(a => `<li>${a}</li>`).join('');
+}
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  document.getElementById('resultsView').style.display = 'none';
+  document.getElementById('setupView').style.display = 'block';
+  document.getElementById('scoreStamp').className = 'stamp';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+</script>
+
+</body>
+</html>

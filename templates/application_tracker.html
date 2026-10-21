@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --board:#c9b79c;
+    --board-dark:#b8a488;
+    --text:#2b2620;
+    --text-dim:#6b6153;
+    --applied:#fff3b0;
+    --interview:#bfe3ff;
+    --offer:#c8f2c0;
+    --rejected:#f3c9c9;
+    --applied-edge:#e8d878;
+    --interview-edge:#8fc3ee;
+    --offer-edge:#8fd483;
+    --rejected-edge:#e39c9c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 1px, transparent 1px, transparent 3px),
+      var(--board);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:24px 18px 80px;
+  }
+  .wrap{max-width:1100px; margin:0 auto;}
+
+  header{margin-bottom:22px;}
+  h1{
+    font-family:'Caveat', cursive;
+    font-size:38px;
+    margin:0 0 2px;
+    transform: rotate(-1deg);
+  }
+  header p{color:var(--text-dim); font-size:13.5px; margin:0;}
+
+  .toolbar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px; flex-wrap:wrap; gap:10px;
+  }
+  .add-btn{
+    background:#2b2620; color:#fff; border:none; border-radius:8px;
+    padding:10px 18px; font-weight:600; font-size:13.5px; cursor:pointer;
+  }
+  .insight-pill{
+    background:rgba(255,255,255,0.7);
+    border:1px dashed var(--text-dim);
+    border-radius:20px;
+    padding:8px 16px;
+    font-size:13px;
+    color:var(--text);
+    max-width:520px;
+  }
+
+  .board{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:16px;
+  }
+  @media(max-width:900px){ .board{grid-template-columns: 1fr 1fr;} }
+  @media(max-width:560px){ .board{grid-template-columns: 1fr;} }
+
+  .column{
+    background:rgba(255,255,255,0.35);
+    border-radius:12px;
+    padding:12px;
+    min-height:200px;
+  }
+  .column.drag-over{ background:rgba(255,255,255,0.6); }
+
+  .column-title{
+    font-weight:700; font-size:13.5px;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:10px; padding:0 4px;
+  }
+  .column-count{
+    background:rgba(0,0,0,0.08); border-radius:10px;
+    padding:1px 8px; font-size:12px; font-weight:600;
+  }
+
+  .card{
+    border-radius:6px;
+    padding:12px 12px 10px;
+    margin-bottom:10px;
+    cursor:grab;
+    box-shadow: 1px 2px 4px rgba(0,0,0,0.12);
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .card:nth-child(odd){ --tilt: -0.6deg; }
+  .card:nth-child(even){ --tilt: 0.6deg; }
+  .card.dragging{ opacity:0.4; }
+
+  .card.applied{ background:var(--applied); border-left:4px solid var(--applied-edge); }
+  .card.interview{ background:var(--interview); border-left:4px solid var(--interview-edge); }
+  .card.offer{ background:var(--offer); border-left:4px solid var(--offer-edge); }
+  .card.rejected{ background:var(--rejected); border-left:4px solid var(--rejected-edge); }
+
+  .card-company{font-weight:700; font-size:14px; margin-bottom:2px;}
+  .card-role{font-size:12.5px; color:var(--text-dim); margin-bottom:8px;}
+  .card-meta{font-size:11px; color:var(--text-dim); display:flex; justify-content:space-between;}
+  .card-delete{
+    float:right; background:none; border:none; cursor:pointer;
+    color:var(--text-dim); font-size:14px; padding:0; margin-left:6px;
+  }
+
+  /* ---- modal ---- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4);
+    align-items:center; justify-content:center; z-index:20; padding:20px;
+  }
+  .modal{
+    background:#fffdf7; border-radius:14px; padding:24px;
+    width:100%; max-width:400px;
+  }
+  .modal h2{font-family:'Caveat', cursive; font-size:26px; margin:0 0 14px;}
+  .modal .field{margin-bottom:12px;}
+  .modal label{display:block; font-size:12px; font-weight:600; color:var(--text-dim); margin-bottom:4px;}
+  .modal input, .modal select{
+    width:100%; border:1px solid #ddd5c3; border-radius:6px; padding:9px 11px;
+    font-family:inherit; font-size:13.5px;
+  }
+  .modal-actions{display:flex; gap:10px; margin-top:16px;}
+  .modal-actions button{
+    flex:1; border:none; border-radius:8px; padding:11px; font-weight:600; font-size:13.5px; cursor:pointer;
+  }
+  .modal-save{background:#2b2620; color:#fff;}
+  .modal-cancel{background:#eee; color:#333;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Application Board</h1>
+    <p>Drag cards across stages as things move. Nothing gets lost track of.</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="add-btn" onclick="openModal()">+ Add application</button>
+    <div class="insight-pill" id="insightPill">Loading board insight…</div>
+  </div>
+
+  <div class="board">
+    <div class="column" data-status="Applied" ondragover="allowDrop(event)" ondrop="handleDrop(event)">
+      <div class="column-title">Applied <span class="column-count" id="count-Applied">0</span></div>
+      <div id="col-Applied"></div>
+    </div>
+    <div class="column" data-status="Interview" ondragover="allowDrop(event)" ondrop="handleDrop(event)">
+      <div class="column-title">Interview <span class="column-count" id="count-Interview">0</span></div>
+      <div id="col-Interview"></div>
+    </div>
+    <div class="column" data-status="Offer" ondragover="allowDrop(event)" ondrop="handleDrop(event)">
+      <div class="column-title">Offer <span class="column-count" id="count-Offer">0</span></div>
+      <div id="col-Offer"></div>
+    </div>
+    <div class="column" data-status="Rejected" ondragover="allowDrop(event)" ondrop="handleDrop(event)">
+      <div class="column-title">Rejected <span class="column-count" id="count-Rejected">0</span></div>
+      <div id="col-Rejected"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>New application</h2>
+    <div class="field">
+      <label>Company</label>
+      <input id="m_company" placeholder="e.g. Zomato">
+    </div>
+    <div class="field">
+      <label>Role</label>
+      <input id="m_role" placeholder="e.g. Backend Intern">
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <select id="m_type">
+        <option>Internship</option>
+        <option>Job</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Deadline (optional)</label>
+      <input id="m_deadline" type="date">
+    </div>
+    <div class="field">
+      <label>Link (optional)</label>
+      <input id="m_link" placeholder="https://...">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="saveNewApplication()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Reuses the student_id saved by your existing login flow. Falls back to a
+// demo id so this page still works standalone during testing.
+// NAYA (sahi — tumhare main.js pattern ke hisaab se):
+const student = getStudent();
+const studentId = student ? student.student_id : "STU_DEMO";
+let draggedCardId = null;
+
+async function loadApplications(){
+  try{
+    const res = await fetch(`/api/applications/${studentId}`);
+    const data = await res.json();
+    renderBoard(data.data || []);
+  }catch(e){
+    console.error("Failed to load applications", e);
+  }
+  loadInsight();
+}
+
+function renderBoard(apps){
+  ["Applied","Interview","Offer","Rejected"].forEach(status => {
+    document.getElementById("col-" + status).innerHTML = "";
+  });
+  const counts = {Applied:0, Interview:0, Offer:0, Rejected:0};
+
+  apps.forEach(a => {
+    const status = a.status || "Applied";
+    counts[status] = (counts[status] || 0) + 1;
+    const card = document.createElement("div");
+    card.className = "card " + status.toLowerCase();
+    card.draggable = true;
+    card.dataset.id = a.id;
+    card.ondragstart = (e) => { draggedCardId = a.id; card.classList.add("dragging"); };
+    card.ondragend = () => card.classList.remove("dragging");
+    card.innerHTML = `
+      <button class="card-delete" onclick="deleteApplication('${a.id}', event)">✕</button>
+      <div class="card-company">${escapeHtml(a.company_name)}</div>
+      <div class="card-role">${escapeHtml(a.role_title)}</div>
+      <div class="card-meta">
+        <span>${escapeHtml(a.application_type || "")}</span>
+        <span>${a.deadline ? "Due " + escapeHtml(a.deadline) : ""}</span>
+      </div>
+    `;
+    document.getElementById("col-" + status).appendChild(card);
+  });
+
+  Object.keys(counts).forEach(status => {
+    document.getElementById("count-" + status).textContent = counts[status];
+  });
+}
+
+function allowDrop(e){ e.preventDefault(); e.currentTarget.classList.add("drag-over"); }
+
+async function handleDrop(e){
+  e.preventDefault();
+  e.currentTarget.classList.remove("drag-over");
+  const newStatus = e.currentTarget.dataset.status;
+  if(!draggedCardId) return;
+
+  await fetch(`/api/applications/${draggedCardId}`, {
+    method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({status: newStatus})
+  });
+  draggedCardId = null;
+  loadApplications();
+}
+
+function openModal(){ document.getElementById("modalOverlay").style.display = "flex"; }
+function closeModal(){
+  document.getElementById("modalOverlay").style.display = "none";
+  ["m_company","m_role","m_deadline","m_link"].forEach(id => document.getElementById(id).value = "");
+}
+
+async function saveNewApplication(){
+  const company = document.getElementById("m_company").value.trim();
+  const role = document.getElementById("m_role").value.trim();
+  if(!company || !role){
+    alert("Please enter at least the company and role.");
+    return;
+  }
+  const payload = {
+    student_id: studentId,
+    company_name: company,
+    role_title: role,
+    application_type: document.getElementById("m_type").value,
+    deadline: document.getElementById("m_deadline").value || null,
+    source_link: document.getElementById("m_link").value.trim() || null
+  };
+  await fetch("/api/applications", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(payload)
+  });
+  closeModal();
+  loadApplications();
+}
+
+async function deleteApplication(id, e){
+  e.stopPropagation();
+  if(!confirm("Remove this application?")) return;
+  await fetch(`/api/applications/${id}`, {method:"DELETE"});
+  loadApplications();
+}
+
+async function loadInsight(){
+  try{
+    const res = await fetch("/api/applications/insights", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({student_id: studentId})
+    });
+    const data = await res.json();
+    document.getElementById("insightPill").textContent = data.insight;
+  }catch(e){
+    document.getElementById("insightPill").textContent = "Add applications to get a pipeline insight here.";
+  }
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str || "";
+  return div.innerHTML;
+}
+
+loadApplications();
+</script>
+</body>
+<script src="/static/js/main.js"></script>
+</html>

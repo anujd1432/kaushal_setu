@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Career Assessment — KaushalSetu AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🎯</span> KaushalSetu AI</div>
+  <div class="nav-links">
+    <a href="/dashboard">🏠 Dashboard</a>
+    <a href="/internships-page">💼 Internships</a>
+    <a href="/careers-page">🚀 Careers</a>
+    <a href="/scholarships-page">🎓 Scholarships</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar" id="avatarText">S</div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+
+  <!-- Progress Bar -->
+  <div class="assess-progress-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-size:14px;font-weight:600;color:#4a5568">Assessment Progress</div>
+      <div style="font-size:13px;color:#667eea;font-weight:600" id="progressText">Step 1 of 4</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:25%"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px">
+      <span class="step-label active" id="sl1">🎯 Interest</span>
+      <span class="step-label" id="sl2">🧠 Aptitude</span>
+      <span class="step-label" id="sl3">💡 Personality</span>
+      <span class="step-label" id="sl4">⚡ Skills</span>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <div id="section1" class="assess-section">
+    <div class="assess-header">
+      <div class="assess-icon">🎯</div>
+      <h2>Interest Assessment</h2>
+      <p>Aapki interests kya hain? Sach mein answer karo!</p>
+    </div>
+    <div class="questions-grid">
+      <div class="q-card">
+        <div class="q-text">1. Aapko kaun sa kaam karna sabse zyada pasand hai?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q1" value="technical"/> 💻 Computer pe code likhna ya technical kaam</label>
+          <label class="opt"><input type="radio" name="q1" value="creative"/> 🎨 Drawing, writing ya creative kaam</label>
+          <label class="opt"><input type="radio" name="q1" value="social"/> 👥 Logo se milna aur help karna</label>
+          <label class="opt"><input type="radio" name="q1" value="analytical"/> 📊 Numbers aur data analyze karna</label>
+          <label class="opt"><input type="radio" name="q1" value="leadership"/> 👑 Team lead karna aur decisions lena</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">2. Free time mein aap kya karte ho?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q2" value="tech"/> 🖥️ Games khelna ya internet chalana</label>
+          <label class="opt"><input type="radio" name="q2" value="art"/> 🎵 Music, art ya creative hobby</label>
+          <label class="opt"><input type="radio" name="q2" value="sports"/> ⚽ Sports ya outdoor activities</label>
+          <label class="opt"><input type="radio" name="q2" value="reading"/> 📚 Books padhna ya research karna</label>
+          <label class="opt"><input type="radio" name="q2" value="business"/> 💰 Business ideas sochna ya money manage karna</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">3. Kaun sa subject aapko sabse zyada accha lagta hai?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q3" value="science"/> 🔬 Science (Physics, Chemistry, Biology)</label>
+          <label class="opt"><input type="radio" name="q3" value="maths"/> 📐 Mathematics aur Statistics</label>
+          <label class="opt"><input type="radio" name="q3" value="commerce"/> 💹 Commerce aur Economics</label>
+          <label class="opt"><input type="radio" name="q3" value="arts"/> 🎭 Arts aur Humanities</label>
+          <label class="opt"><input type="radio" name="q3" value="computer"/> 💻 Computer Science aur IT</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">4. Aap kahan kaam karna chahte ho?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q4" value="govt"/> 🏛️ Government office (stable job)</label>
+          <label class="opt"><input type="radio" name="q4" value="mnc"/> 🏢 MNC ya private company</label>
+          <label class="opt"><input type="radio" name="q4" value="startup"/> 🚀 Startup ya own business</label>
+          <label class="opt"><input type="radio" name="q4" value="remote"/> 🏠 Remote work from home</label>
+          <label class="opt"><input type="radio" name="q4" value="field"/> 🌍 Field work ya travel karna</label>
+        </div>
+      </div>
+    </div>
+    <button class="btn-next" onclick="nextSection(2)">Next: Aptitude Test →</button>
+  </div>
+
+  <div id="section2" class="assess-section" style="display:none">
+    <div class="assess-header">
+      <div class="assess-icon">🧠</div>
+      <h2>Aptitude Assessment</h2>
+      <p>Aapki thinking aur problem-solving skills test karein!</p>
+    </div>
+    <div class="questions-grid">
+      <div class="q-card">
+        <div class="q-text">5. Ek problem solve karne mein aap kaisa approach karte ho?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q5" value="logical"/> 🔢 Step by step logical thinking se</label>
+          <label class="opt"><input type="radio" name="q5" value="creative"/> 💡 Creative aur innovative tarike se</label>
+          <label class="opt"><input type="radio" name="q5" value="team"/> 👥 Team se discuss karke</label>
+          <label class="opt"><input type="radio" name="q5" value="intuition"/> 🎯 Intuition aur experience se</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">6. Numbers aur calculations ke saath aap kaisa feel karte ho?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q6" value="excellent"/> ⭐ Bahut accha — mujhe maths pasand hai</label>
+          <label class="opt"><input type="radio" name="q6" value="good"/> 👍 Theek hai — basic calculations kar leta hoon</label>
+          <label class="opt"><input type="radio" name="q6" value="average"/> 😐 Average — zaroorat padne par</label>
+          <label class="opt"><input type="radio" name="q6" value="weak"/> 😓 Weak area hai mera</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">7. Naya skill seekhne mein aapko kitna time lagta hai?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q7" value="fast"/> ⚡ Bahut jaldi — main fast learner hoon</label>
+          <label class="opt"><input type="radio" name="q7" value="medium"/> 📚 Thoda time lagta hai par seekh leta hoon</label>
+          <label class="opt"><input type="radio" name="q7" value="slow"/> 🐢 Slow hoon par ek baar seekh loon toh pakka</label>
+          <label class="opt"><input type="radio" name="q7" value="practical"/> 🔧 Practice se jaldi seekhta hoon</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">8. Communication mein aap kaisa feel karte ho?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q8" value="excellent"/> 🎤 Excellent — public speaking mujhe pasand hai</label>
+          <label class="opt"><input type="radio" name="q8" value="good"/> 👍 Good — 1-on-1 better hai</label>
+          <label class="opt"><input type="radio" name="q8" value="written"/> ✍️ Written communication zyada acchi hai</label>
+          <label class="opt"><input type="radio" name="q8" value="improving"/> 📈 Improve kar raha hoon</label>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn-back" onclick="nextSection(1)">← Back</button>
+      <button class="btn-next" onclick="nextSection(3)">Next: Personality Test →</button>
+    </div>
+  </div>
+
+  <div id="section3" class="assess-section" style="display:none">
+    <div class="assess-header">
+      <div class="assess-icon">💡</div>
+      <h2>Personality Assessment</h2>
+      <p>Aapki personality type kya hai? Honestly answer karo!</p>
+    </div>
+    <div class="questions-grid">
+      <div class="q-card">
+        <div class="q-text">9. Aap introvert ho ya extrovert?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q9" value="introvert"/> 🤫 Introvert — akela kaam karna prefer karta hoon</label>
+          <label class="opt"><input type="radio" name="q9" value="extrovert"/> 🎉 Extrovert — logo ke saath rahna pasand hai</label>
+          <label class="opt"><input type="radio" name="q9" value="ambivert"/> ⚖️ Ambivert — dono situation mein comfortable hoon</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">10. Risk lene ke baare mein aap kaisa sochte ho?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q10" value="high"/> 🔥 High risk taker — bold decisions leta hoon</label>
+          <label class="opt"><input type="radio" name="q10" value="medium"/> ⚖️ Calculated risk — sochke leta hoon</label>
+          <label class="opt"><input type="radio" name="q10" value="low"/> 🛡️ Low risk — safe aur stable prefer karta hoon</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">11. Leadership ke baare mein aap kaisa feel karte ho?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q11" value="natural"/> 👑 Natural leader hoon — team lead karna pasand hai</label>
+          <label class="opt"><input type="radio" name="q11" value="team"/> 🤝 Team player hoon — contribute karta hoon</label>
+          <label class="opt"><input type="radio" name="q11" value="independent"/> 🎯 Independent worker — akele best karta hoon</label>
+          <label class="opt"><input type="radio" name="q11" value="support"/> 💪 Support role mein comfortable hoon</label>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text">12. 10 saal baad aap khud ko kahan dekhte ho?</div>
+        <div class="options-list">
+          <label class="opt"><input type="radio" name="q12" value="entrepreneur"/> 🏢 Apna business chalate hue</label>
+          <label class="opt"><input type="radio" name="q12" value="expert"/> 🏆 Apni field ke expert ke roop mein</label>
+          <label class="opt"><input type="radio" name="q12" value="govt"/> 🏛️ Government mein senior officer</label>
+          <label class="opt"><input type="radio" name="q12" value="abroad"/> ✈️ Abroad mein kaam karte hue</label>
+          <label class="opt"><input type="radio" name="q12" value="social"/> ❤️ Social work ya education mein</label>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn-back" onclick="nextSection(2)">← Back</button>
+      <button class="btn-next" onclick="nextSection(4)">Next: Skills Evaluation →</button>
+    </div>
+  </div>
+
+  <div id="section4" class="assess-section" style="display:none">
+    <div class="assess-header">
+      <div class="assess-icon">⚡</div>
+      <h2>Skills Evaluation</h2>
+      <p>Abhi aapke paas kaunsi skills hain?</p>
+    </div>
+    <div class="q-card" style="margin-bottom:20px">
+      <div class="q-text">13. Technical skills mein aap kya jaante ho? (Multiple select)</div>
+      <div class="skills-grid">
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="Python"/> Python</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="JavaScript"/> JavaScript</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="Java"/> Java</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="C++"/> C++</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="SQL"/> SQL</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="Excel"/> Excel</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="Tally"/> Tally</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="AutoCAD"/> AutoCAD</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="Photoshop"/> Photoshop</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="Machine Learning"/> ML/AI</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="Data Analysis"/> Data Analysis</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="Web Dev"/> Web Dev</label>
+        <label class="skill-chip"><input type="checkbox" name="tech_skills" value="None"/> Koi nahi abhi</label>
+      </div>
+    </div>
+    <div class="q-card" style="margin-bottom:20px">
+      <div class="q-text">14. Soft skills mein aap kya jaante ho? (Multiple select)</div>
+      <div class="skills-grid">
+        <label class="skill-chip"><input type="checkbox" name="soft_skills" value="Communication"/> Communication</label>
+        <label class="skill-chip"><input type="checkbox" name="soft_skills" value="Leadership"/> Leadership</label>
+        <label class="skill-chip"><input type="checkbox" name="soft_skills" value="Teamwork"/> Teamwork</label>
+        <label class="skill-chip"><input type="checkbox" name="soft_skills" value="Problem Solving"/> Problem Solving</label>
+        <label class="skill-chip"><input type="checkbox" name="soft_skills" value="Time Management"/> Time Management</label>
+        <label class="skill-chip"><input type="checkbox" name="soft_skills" value="Creativity"/> Creativity</label>
+        <label class="skill-chip"><input type="checkbox" name="soft_skills" value="Public Speaking"/> Public Speaking</label>
+        <label class="skill-chip"><input type="checkbox" name="soft_skills" value="Research"/> Research</label>
+      </div>
+    </div>
+    <div class="q-card" style="margin-bottom:20px">
+      <div class="q-text">15. Aapki current academic details?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div class="form-group">
+          <label>12th Percentage / CGPA</label>
+          <input type="number" id="cgpa_input" placeholder="e.g. 75 ya 7.5" min="0" max="100" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label>Stream</label>
+          <select id="stream_input">
+            <option value="">Select Stream</option>
+            <option>Science (PCM)</option>
+            <option>Science (PCB)</option>
+            <option>Commerce</option>
+            <option>Arts</option>
+            <option>Vocational</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Family Income</label>
+          <select id="income_input">
+            <option value="">Select Income</option>
+            <option>Below 1 LPA</option>
+            <option>1-3 LPA</option>
+            <option>3-5 LPA</option>
+            <option>5-10 LPA</option>
+            <option>10+ LPA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="category_input">
+            <option value="">Select Category</option>
+            <option>General</option>
+            <option>OBC</option>
+            <option>SC</option>
+            <option>ST</option>
+            <option>EWS</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn-back" onclick="nextSection(3)">← Back</button>
+      <button class="btn-submit" id="submitBtn" onclick="submitAssessment()">
+        🤖 AI Se Career Recommendation Lo!
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="loadingSection" style="display:none;text-align:center;padding:60px 20px">
+    <div style="font-size:64px;margin-bottom:20px">🤖</div>
+    <h2 style="color:#1a1a2e;margin-bottom:12px">AI Analysis Ho Rahi Hai...</h2>
+    <p style="color:#718096;margin-bottom:28px">Aapke answers ke basis pe best careers dhundh rahe hain</p>
+    <div class="ai-loading">
+      <div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>
+    </div>
+    <div id="loadingMsg" style="color:#a0aec0;font-size:13px;margin-top:20px">Processing your interest profile...</div>
+  </div>
+
+</div>
+
+<style>
+.assess-progress-wrap{background:white;border-radius:14px;padding:20px 24px;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.step-label{font-size:12px;color:#a0aec0;font-weight:500;transition:.3s}
+.step-label.active{color:#667eea;font-weight:700}
+.step-label.done{color:#48bb78;font-weight:600}
+.assess-section{background:white;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.assess-header{text-align:center;margin-bottom:28px}
+.assess-icon{font-size:48px;margin-bottom:12px}
+.assess-header h2{font-size:22px;font-weight:700;color:#1a1a2e;margin-bottom:6px}
+.assess-header p{font-size:14px;color:#718096}
+.questions-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.q-card{background:#f7fafc;border-radius:12px;padding:18px;border:1px solid #e2e8f0}
+.q-text{font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:14px;line-height:1.5}
+.options-list{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;font-size:13px;color:#4a5568;cursor:pointer;padding:8px 10px;border-radius:8px;transition:.2s}
+.opt:hover{background:#f0f4ff;color:#667eea}
+.opt input{accent-color:#667eea;width:16px;height:16px;flex-shrink:0}
+.skills-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.skill-chip{display:flex;align-items:center;gap:6px;padding:6px 14px;border:2px solid #e2e8f0;border-radius:20px;font-size:13px;color:#4a5568;cursor:pointer;transition:.2s}
+.skill-chip:hover{border-color:#667eea;color:#667eea}
+.skill-chip input{accent-color:#667eea}
+.skill-chip:has(input:checked){background:#f0f4ff;border-color:#667eea;color:#667eea;font-weight:600}
+.btn-next{padding:13px 28px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-next:hover{opacity:.9;transform:translateY(-1px)}
+.btn-back{padding:13px 24px;background:#f0f4ff;color:#667eea;border:2px solid #667eea;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.btn-submit{flex:1;padding:15px;background:linear-gradient(135deg,#48bb78,#38a169);color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.btn-submit:hover{opacity:.9;transform:translateY(-1px)}
+.ai-loading{display:flex;justify-content:center;gap:8px}
+.ai-dot{width:12px;height:12px;border-radius:50%;background:#667eea;animation:bounce 1.4s infinite ease-in-out}
+.ai-dot:nth-child(2){animation-delay:.2s}
+.ai-dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+@media(max-width:768px){.questions-grid{grid-template-columns:1fr}}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+const token = getToken();
+if (!token) window.location.href = '/login';
+const s = getStudent();
+if (s) document.getElementById('avatarText').textContent = (s.full_name||'S').charAt(0).toUpperCase();
+
+function nextSection(num) {
+  // Validate current section
+  if (num === 2) {
+    const required = ['q1','q2','q3','q4'];
+    for (let q of required) {
+      if (!document.querySelector(`input[name="${q}"]:checked`)) {
+        alert('Sabhi questions ka answer do!'); return;
+      }
+    }
+  }
+  if (num === 3) {
+    const required = ['q5','q6','q7','q8'];
+    for (let q of required) {
+      if (!document.querySelector(`input[name="${q}"]:checked`)) {
+        alert('Sabhi questions ka answer do!'); return;
+      }
+    }
+  }
+  if (num === 4) {
+    const required = ['q9','q10','q11','q12'];
+    for (let q of required) {
+      if (!document.querySelector(`input[name="${q}"]:checked`)) {
+        alert('Sabhi questions ka answer do!'); return;
+      }
+    }
+  }
+
+  // Hide all sections
+  for (let i=1;i<=4;i++) {
+    document.getElementById(`section${i}`).style.display = 'none';
+    document.getElementById(`sl${i}`).classList.remove('active','done');
+  }
+
+  // Update progress
+  const pct = num * 25;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `Step ${num} of 4`;
+
+  // Mark done steps
+  for (let i=1;i<num;i++) document.getElementById(`sl${i}`).classList.add('done');
+  document.getElementById(`sl${num}`).classList.add('active');
+
+  if (num <= 4) document.getElementById(`section${num}`).style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+async function submitAssessment() {
+  // Validate section 4
+  const techSkills = [...document.querySelectorAll('input[name="tech_skills"]:checked')].map(e=>e.value);
+  const softSkills = [...document.querySelectorAll('input[name="soft_skills"]:checked')].map(e=>e.value);
+  if (!techSkills.length) { alert('Kam se kam ek technical skill select karo!'); return; }
+
+  // Collect all answers
+  const answers = {
+    q1:  document.querySelector('input[name="q1"]:checked')?.value,
+    q2:  document.querySelector('input[name="q2"]:checked')?.value,
+    q3:  document.querySelector('input[name="q3"]:checked')?.value,
+    q4:  document.querySelector('input[name="q4"]:checked')?.value,
+    q5:  document.querySelector('input[name="q5"]:checked')?.value,
+    q6:  document.querySelector('input[name="q6"]:checked')?.value,
+    q7:  document.querySelector('input[name="q7"]:checked')?.value,
+    q8:  document.querySelector('input[name="q8"]:checked')?.value,
+    q9:  document.querySelector('input[name="q9"]:checked')?.value,
+    q10: document.querySelector('input[name="q10"]:checked')?.value,
+    q11: document.querySelector('input[name="q11"]:checked')?.value,
+    q12: document.querySelector('input[name="q12"]:checked')?.value,
+    tech_skills: techSkills,
+    soft_skills: softSkills,
+    cgpa:     document.getElementById('cgpa_input').value,
+    stream:   document.getElementById('stream_input').value,
+    income:   document.getElementById('income_input').value,
+    category: document.getElementById('category_input').value,
+    student_name: s?.full_name || 'Student',
+  };
+
+  // Show loading
+  document.getElementById('section4').style.display = 'none';
+  document.getElementById('loadingSection').style.display = 'block';
+
+  const msgs = [
+    'Interest profile analyze kar rahe hain...',
+    'Aptitude scores calculate ho rahe hain...',
+    'Personality type identify ho rahi hai...',
+    'Skills gap analysis chal rahi hai...',
+    'AI career recommendations generate ho rahi hain...',
+    'Best career matches dhundh rahe hain...',
+  ];
+  let mi = 0;
+  const msgInterval = setInterval(() => {
+    document.getElementById('loadingMsg').textContent = msgs[mi % msgs.length];
+    mi++;
+  }, 1500);
+
+  try {
+    const res = await fetch('/api/assessment/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify(answers)
+    });
+    const data = await res.json();
+    clearInterval(msgInterval);
+
+    if (res.ok) {
+      localStorage.setItem('assessment_result', JSON.stringify(data));
+      window.location.href = '/assessment-result';
+    } else {
+      alert('Error: ' + (data.detail || 'Try again!'));
+      document.getElementById('loadingSection').style.display = 'none';
+      document.getElementById('section4').style.display = 'block';
+    }
+  } catch(e) {
+    clearInterval(msgInterval);
+    alert('Server error. Check karein ki server chal raha hai!');
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('section4').style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>

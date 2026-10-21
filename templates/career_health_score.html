@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Health Score — KaushalSetu AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAFF;
+    --card:#FFFFFF;
+    --ink:#241E33;
+    --ink-muted:#8B84A3;
+    --line:#ECE9F5;
+    --blue:#4C6FFF;--blue-bg:#EBEFFF;
+    --purple:#9B5DE5;--purple-bg:#F3EBFC;
+    --orange:#FF9F1C;--orange-bg:#FFF2DE;
+    --pink:#F72585;--pink-bg:#FDE9F2;
+    --teal:#2EC4B6;--teal-bg:#E4F9F7;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 700px 500px at 8% -8%, rgba(155,93,229,0.10), transparent),
+      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(76,111,255,0.10), transparent),
+      radial-gradient(ellipse 700px 600px at 50% 110%, rgba(247,37,133,0.07), transparent),
+      var(--bg);
+    color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh;
+  }
+  a{color:inherit;}
+  h1,h2,h3{font-family:'Baloo 2',sans-serif;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 40px;
+  }
+  .brand{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;
+    background:linear-gradient(90deg,var(--purple),var(--pink));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .back-link{font-size:14px;color:var(--ink-muted);text-decoration:none;}
+  .back-link:hover{color:var(--ink);}
+
+  .hero{max-width:680px;margin:0 auto;padding:44px 24px 8px;text-align:center;}
+  .hero h1{font-weight:700;font-size:36px;margin:0 0 12px;}
+  .hero p{color:var(--ink-muted);font-size:16px;line-height:1.6;margin:0;}
+
+  /* ---------- Setup form ---------- */
+  .setup{max-width:640px;margin:36px auto 0;padding:0 24px 80px;}
+  .form-card{
+    background:var(--card);border-radius:var(--radius);padding:32px;
+    box-shadow:0 8px 30px rgba(155,93,229,0.08);
+  }
+  .slider-block{margin-bottom:26px;}
+  .slider-block .top-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .slider-block label{font-size:14px;font-weight:600;color:var(--ink);}
+  .slider-block .val{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;}
+  .slider-block input[type=range]{width:100%;height:8px;border-radius:4px;appearance:none;background:var(--line);}
+  .slider-block input[type=range]::-webkit-slider-thumb{
+    appearance:none;width:22px;height:22px;border-radius:50%;
+    background:linear-gradient(135deg,var(--purple),var(--pink));cursor:pointer;
+    border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .toggle-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .toggle-row:last-of-type{border-bottom:none;}
+  .toggle-row span{font-size:14.5px;font-weight:500;}
+  .switch{position:relative;width:48px;height:26px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider-pill{
+    position:absolute;cursor:pointer;inset:0;background:var(--line);
+    border-radius:999px;transition:.2s;
+  }
+  .slider-pill::before{
+    content:'';position:absolute;height:20px;width:20px;left:3px;top:3px;
+    background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2);
+  }
+  input:checked + .slider-pill{background:linear-gradient(90deg,var(--purple),var(--pink));}
+  input:checked + .slider-pill::before{transform:translateX(22px);}
+
+  .toggles-section{margin:28px 0;}
+  .section-label{font-size:12.5px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;}
+
+  .check-btn{
+    width:100%;padding:17px;border:none;border-radius:14px;
+    background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff;
+    font-size:16px;font-weight:700;font-family:'Baloo 2',sans-serif;
+    cursor:pointer;margin-top:6px;transition:transform .15s ease, filter .15s ease;
+  }
+  .check-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05);}
+  .check-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  /* ---------- Loading ---------- */
+  .loading{display:none;flex-direction:column;align-items:center;gap:20px;padding:80px 20px;}
+  .pulse-ring{
+    width:70px;height:70px;border-radius:50%;
+    border:6px solid var(--line);border-top-color:var(--pink);
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading p{color:var(--ink-muted);font-size:14.5px;margin:0;font-weight:500;}
+
+  /* ---------- Results ---------- */
+  .results{display:none;max-width:820px;margin:0 auto;padding:0 24px 100px;}
+
+  .score-hero{
+    display:flex;align-items:center;gap:32px;justify-content:center;flex-wrap:wrap;
+    padding:36px 20px;text-align:left;
+  }
+  .gauge{
+    width:190px;height:190px;border-radius:50%;position:relative;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .gauge-inner{
+    width:150px;height:150px;border-radius:50%;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .gauge-inner .score-num{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:44px;line-height:1;}
+  .gauge-inner .score-label{font-size:12px;color:var(--ink-muted);margin-top:4px;}
+  .level-block .level-tag{
+    display:inline-block;padding:7px 18px;border-radius:999px;font-family:'Baloo 2',sans-serif;
+    font-weight:700;font-size:14px;margin-bottom:10px;
+  }
+  .level-block h2{margin:0 0 6px;font-size:24px;}
+  .level-block p{margin:0;color:var(--ink-muted);font-size:14.5px;max-width:320px;}
+
+  /* category grid */
+  .category-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:32px 0;}
+  @media(max-width:600px){.category-grid{grid-template-columns:1fr;}}
+  .cat-card{
+    background:var(--card);border-radius:16px;padding:20px;
+    box-shadow:0 4px 16px rgba(36,30,51,0.05);
+  }
+  .cat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .cat-name{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;}
+  .cat-score{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;}
+  .cat-track{height:9px;border-radius:5px;background:var(--line);overflow:hidden;}
+  .cat-fill{height:100%;border-radius:5px;}
+
+  .cat-card.blue .cat-fill{background:var(--blue);} .cat-card.blue .cat-score{color:var(--blue);}
+  .cat-card.purple .cat-fill{background:var(--purple);} .cat-card.purple .cat-score{color:var(--purple);}
+  .cat-card.orange .cat-fill{background:var(--orange);} .cat-card.orange .cat-score{color:var(--orange);}
+  .cat-card.pink .cat-fill{background:var(--pink);} .cat-card.pink .cat-score{color:var(--pink);}
+  .cat-card.teal .cat-fill{background:var(--teal);} .cat-card.teal .cat-score{color:var(--teal);}
+
+  /* sections */
+  .section{margin-bottom:32px;}
+  .section h3{font-size:18px;font-weight:700;margin:0 0 16px;}
+
+  .chip-list{display:flex;flex-wrap:wrap;gap:10px;}
+  .strength-chip{
+    padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:500;
+    background:var(--teal-bg);color:#1B8E82;
+  }
+
+  .fix-card{
+    background:var(--card);border-radius:14px;padding:18px 20px;margin-bottom:12px;
+    box-shadow:0 4px 16px rgba(36,30,51,0.05);
+    display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;
+  }
+  .fix-card .fix-text{flex:1;min-width:220px;}
+  .fix-card .fix-area{font-weight:700;font-size:14.5px;margin-bottom:4px;color:var(--purple);}
+  .fix-card .fix-action{font-size:14px;color:var(--ink);line-height:1.5;}
+  .impact-badge{
+    background:linear-gradient(90deg,var(--orange),var(--pink));color:#fff;
+    padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;
+  }
+
+  .prescription-box{
+    background:linear-gradient(135deg,var(--purple-bg),var(--pink-bg));
+    border-radius:18px;padding:26px 28px;
+  }
+  .prescription-box .rx-label{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:var(--purple);margin-bottom:10px;}
+  .prescription-box p{margin:0;font-size:15px;line-height:1.7;color:var(--ink);}
+
+  .restart-btn{
+    margin-top:24px;background:transparent;border:1px solid var(--line);
+    color:var(--ink-muted);padding:12px 24px;border-radius:12px;
+    cursor:pointer;font-size:14px;font-family:'Inter',sans-serif;
+  }
+  .restart-btn:hover{color:var(--ink);border-color:var(--ink-muted);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">KaushalSetu AI</div>
+  <a class="back-link" href="/dashboard">← Back to dashboard</a>
+</div>
+
+<div class="hero">
+  <h1>Check your Career Health Score</h1>
+  <p>Like a fitness tracker, but for your career. Answer a few quick questions and see exactly where you stand — and what to fix first.</p>
+</div>
+
+<div class="setup" id="setupView">
+  <div class="form-card">
+
+    <div class="slider-block">
+      <div class="top-row"><label>Current CGPA / percentage equivalent</label><span class="val" id="cgpaVal">7.0</span></div>
+      <input type="range" id="cgpaSlider" min="0" max="10" step="0.1" value="7.0">
+    </div>
+
+    <div class="slider-block">
+      <div class="top-row"><label>Technical skills you're confident in</label><span class="val" id="skillsVal">3</span></div>
+      <input type="range" id="skillsSlider" min="0" max="10" value="3">
+    </div>
+
+    <div class="slider-block">
+      <div class="top-row"><label>Projects completed</label><span class="val" id="projectsVal">1</span></div>
+      <input type="range" id="projectsSlider" min="0" max="8" value="1">
+    </div>
+
+    <div class="slider-block">
+      <div class="top-row"><label>Internships completed</label><span class="val" id="internshipsVal">0</span></div>
+      <input type="range" id="internshipsSlider" min="0" max="4" value="0">
+    </div>
+
+    <div class="slider-block">
+      <div class="top-row"><label>Job/internship applications submitted</label><span class="val" id="applicationsVal">0</span></div>
+      <input type="range" id="applicationsSlider" min="0" max="20" value="0">
+    </div>
+
+    <div class="toggles-section">
+      <div class="section-label">Job readiness checklist</div>
+      <div class="toggle-row">
+        <span>My resume is ready and updated</span>
+        <label class="switch"><input type="checkbox" id="resumeToggle"><span class="slider-pill"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span>My LinkedIn/portfolio is active</span>
+        <label class="switch"><input type="checkbox" id="linkedinToggle"><span class="slider-pill"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span>I've practiced at least one mock interview</span>
+        <label class="switch"><input type="checkbox" id="mockToggle"><span class="slider-pill"></span></label>
+      </div>
+    </div>
+
+    <button class="check-btn" id="checkBtn">Check my score</button>
+  </div>
+</div>
+
+<div class="loading" id="loadingView">
+  <div class="pulse-ring"></div>
+  <p id="loadingText">Calculating your Career Health Score…</p>
+</div>
+
+<div class="results" id="resultsView">
+
+  <div class="score-hero">
+    <div class="gauge" id="gaugeOuter">
+      <div class="gauge-inner">
+        <div class="score-num" id="scoreNum">—</div>
+        <div class="score-label">out of 100</div>
+      </div>
+    </div>
+    <div class="level-block">
+      <span class="level-tag" id="levelTag"></span>
+      <h2 id="levelHeading"></h2>
+      <p>This score reflects your academics, skills, experience, and job-readiness — recalculate it as you grow.</p>
+    </div>
+  </div>
+
+  <div class="category-grid" id="categoryGrid"></div>
+
+  <div class="section">
+    <h3>Your strengths</h3>
+    <div class="chip-list" id="strengthsChips"></div>
+  </div>
+
+  <div class="section">
+    <h3>Fix these first</h3>
+    <div id="fixesList"></div>
+  </div>
+
+  <div class="section">
+    <div class="prescription-box">
+      <div class="rx-label">YOUR PERSONALIZED PRESCRIPTION</div>
+      <p id="prescriptionText"></p>
+    </div>
+  </div>
+
+  <button class="restart-btn" id="restartBtn">Recalculate my score</button>
+</div>
+
+<script>
+const sliderPairs = [
+  ['cgpaSlider','cgpaVal'], ['skillsSlider','skillsVal'], ['projectsSlider','projectsVal'],
+  ['internshipsSlider','internshipsVal'], ['applicationsSlider','applicationsVal']
+];
+sliderPairs.forEach(([sliderId, valId]) => {
+  const slider = document.getElementById(sliderId);
+  const val = document.getElementById(valId);
+  slider.addEventListener('input', () => { val.textContent = slider.value; });
+});
+
+const loadingMessages = [
+  "Calculating your Career Health Score…",
+  "Reviewing your skills and experience…",
+  "Comparing against job-readiness benchmarks…",
+  "Writing your personalized advice…"
+];
+
+document.getElementById('checkBtn').addEventListener('click', async () => {
+  document.getElementById('setupView').style.display = 'none';
+  document.getElementById('loadingView').style.display = 'flex';
+
+  let msgIndex = 0;
+  const loadingText = document.getElementById('loadingText');
+  const msgInterval = setInterval(() => {
+    msgIndex = (msgIndex + 1) % loadingMessages.length;
+    loadingText.textContent = loadingMessages[msgIndex];
+  }, 1200);
+
+  try {
+    const response = await fetch('/api/career-health/score', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        cgpa: parseFloat(document.getElementById('cgpaSlider').value),
+        skills_count: parseInt(document.getElementById('skillsSlider').value, 10),
+        projects_count: parseInt(document.getElementById('projectsSlider').value, 10),
+        internships_count: parseInt(document.getElementById('internshipsSlider').value, 10),
+        applications_count: parseInt(document.getElementById('applicationsSlider').value, 10),
+        resume_ready: document.getElementById('resumeToggle').checked,
+        linkedin_active: document.getElementById('linkedinToggle').checked,
+        mock_interview_done: document.getElementById('mockToggle').checked,
+        student_name: 'Student'
+      })
+    });
+
+    const data = await response.json();
+    clearInterval(msgInterval);
+    renderResults(data);
+  } catch (err) {
+    clearInterval(msgInterval);
+    document.getElementById('loadingView').style.display = 'none';
+    document.getElementById('setupView').style.display = 'block';
+    alert('Something went wrong. Please try again.');
+  }
+});
+
+const levelColors = {
+  'Job-Ready': { grad: 'conic-gradient(#2EC4B6, #4C6FFF)', tagBg: '#E4F9F7', tagColor: '#1B8E82' },
+  'Building Momentum': { grad: 'conic-gradient(#4C6FFF, #9B5DE5)', tagBg: '#EBEFFF', tagColor: '#4C6FFF' },
+  'Getting Started': { grad: 'conic-gradient(#FF9F1C, #F72585)', tagBg: '#FFF2DE', tagColor: '#C97600' },
+  'Needs Attention': { grad: 'conic-gradient(#F72585, #FF9F1C)', tagBg: '#FDE9F2', tagColor: '#D91A6D' },
+};
+
+function renderResults(data) {
+  document.getElementById('loadingView').style.display = 'none';
+  document.getElementById('resultsView').style.display = 'block';
+
+  const score = data.overall_score;
+  const level = data.level;
+  const colors = levelColors[level] || levelColors['Building Momentum'];
+
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('levelHeading').textContent = level;
+  const tag = document.getElementById('levelTag');
+  tag.textContent = `Score: ${score}/100`;
+  tag.style.background = colors.tagBg;
+  tag.style.color = colors.tagColor;
+
+  const gauge = document.getElementById('gaugeOuter');
+  gauge.style.background = `conic-gradient(${colors.grad.replace('conic-gradient(','').replace(')','')} ${score}%, #ECE9F5 ${score}%)`;
+
+  const grid = document.getElementById('categoryGrid');
+  grid.innerHTML = (data.categories || []).map(c => `
+    <div class="cat-card ${c.color}">
+      <div class="cat-top">
+        <div class="cat-name"><span>${c.icon}</span> ${c.name}</div>
+        <div class="cat-score">${c.score}</div>
+      </div>
+      <div class="cat-track"><div class="cat-fill" style="width:${c.score}%"></div></div>
+    </div>
+  `).join('');
+
+  document.getElementById('strengthsChips').innerHTML =
+    (data.strengths || []).map(s => `<span class="strength-chip">✓ ${s}</span>`).join('');
+
+  document.getElementById('fixesList').innerHTML =
+    (data.priority_fixes || []).map(f => `
+      <div class="fix-card">
+        <div class="fix-text">
+          <div class="fix-area">${f.area}</div>
+          <div class="fix-action">${f.action}</div>
+        </div>
+        <span class="impact-badge">${f.impact}</span>
+      </div>
+    `).join('');
+
+  document.getElementById('prescriptionText').textContent = data.ai_prescription || '';
+}
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  document.getElementById('resultsView').style.display = 'none';
+  document.getElementById('setupView').style.display = 'block';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+</script>
+
+</body>
+</html>

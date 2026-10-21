@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notifications — KaushalSetu AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🎯</span> KaushalSetu AI</div>
+  <div class="nav-links">
+    <a href="/dashboard">🏠 Home</a>
+    <a href="/internships-page">💼 Internships</a>
+    <a href="/careers-page">🚀 Careers</a>
+    <a href="/scholarships-page">🎓 Scholarships</a>
+    <a href="/assessment">🎯 Assessment</a>
+    <a href="/mock-interview">🎤 Interview</a>
+    <a href="/resume">📄 Resume</a>
+    <a href="/skill-gap">🔍 Skills</a>
+    <a href="/chatbot">🤖 AI Chat</a>
+    <a href="/progress">📊 Progress</a>
+  </div>
+  <div class="nav-user">
+    <div style="position:relative">
+      <div class="avatar" id="avatarText">S</div>
+      <div id="notifBadge" style="position:absolute;top:-4px;right:-4px;background:#e53e3e;color:white;font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;display:none">0</div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+    <div>
+      <div class="page-title">🔔 Notifications</div>
+      <div class="page-sub">Sabhi alerts aur updates ek jagah</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="filter-btn active" onclick="filterNotifs('all',this)">All</button>
+      <button class="filter-btn" onclick="filterNotifs('internship',this)">💼 Internships</button>
+      <button class="filter-btn" onclick="filterNotifs('scholarship',this)">🎓 Scholarships</button>
+      <button class="filter-btn" onclick="filterNotifs('career',this)">🚀 Careers</button>
+      <button class="filter-btn" onclick="filterNotifs('system',this)">⚙️ System</button>
+      <button onclick="markAllRead()" style="padding:8px 16px;background:#f0f4ff;color:#667eea;border:2px solid #667eea;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">✅ Sab Read Karo</button>
+    </div>
+  </div>
+
+  <!-- Notification Stats -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+    <div class="notif-stat blue"><div style="font-size:22px;font-weight:700" id="ns1">0</div><div style="font-size:12px;opacity:.8">Total</div></div>
+    <div class="notif-stat red"><div style="font-size:22px;font-weight:700" id="ns2">0</div><div style="font-size:12px;opacity:.8">Unread</div></div>
+    <div class="notif-stat green"><div style="font-size:22px;font-weight:700" id="ns3">0</div><div style="font-size:12px;opacity:.8">Internship Alerts</div></div>
+    <div class="notif-stat orange"><div style="font-size:22px;font-weight:700" id="ns4">0</div><div style="font-size:12px;opacity:.8">Scholarship Deadlines</div></div>
+  </div>
+
+  <!-- Notifications List -->
+  <div class="table-card">
+    <div id="notifList"></div>
+  </div>
+</div>
+
+<style>
+.notif-stat{border-radius:14px;padding:16px 20px;color:white;text-align:center}
+.notif-stat.blue{background:linear-gradient(135deg,#667eea,#764ba2)}
+.notif-stat.red{background:linear-gradient(135deg,#e53e3e,#c53030)}
+.notif-stat.green{background:linear-gradient(135deg,#48bb78,#38a169)}
+.notif-stat.orange{background:linear-gradient(135deg,#ed8936,#dd6b20)}
+.filter-btn{padding:8px 14px;border:2px solid #e2e8f0;border-radius:8px;background:white;font-size:12px;font-weight:600;color:#718096;cursor:pointer;transition:.2s}
+.filter-btn.active{background:#667eea;color:white;border-color:#667eea}
+.notif-item{display:flex;gap:14px;padding:16px;border-bottom:1px solid #f7fafc;transition:.2s;cursor:pointer;align-items:flex-start}
+.notif-item:hover{background:#fafbff}
+.notif-item.unread{background:#f8f9ff;border-left:3px solid #667eea}
+.notif-item:last-child{border-bottom:none}
+.notif-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.notif-content{flex:1}
+.notif-title{font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:4px}
+.notif-item.unread .notif-title{font-weight:700}
+.notif-desc{font-size:13px;color:#718096;line-height:1.5;margin-bottom:6px}
+.notif-meta{display:flex;gap:10px;align-items:center}
+.notif-time{font-size:11px;color:#a0aec0}
+.notif-tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.notif-action{font-size:12px;color:#667eea;font-weight:600;text-decoration:none;padding:5px 12px;border:1px solid #667eea;border-radius:6px;white-space:nowrap;flex-shrink:0}
+.notif-action:hover{background:#667eea;color:white}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:#667eea;flex-shrink:0;margin-top:6px}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+const token = getToken();
+if (!token) window.location.href = '/login';
+const s = getStudent();
+if (s) document.getElementById('avatarText').textContent = (s.full_name||'S').charAt(0).toUpperCase();
+
+// Generate smart notifications based on real platform data
+let allNotifications = [];
+let currentFilter = 'all';
+
+async function generateNotifications() {
+  const notifications = [];
+  const now = new Date();
+
+  // Fetch real data for notifications
+  try {
+    const [intRes, schRes, carRes] = await Promise.all([
+      fetch('/internships?per_page=5'),
+      fetch('/scholarships?per_page=5'),
+      fetch('/careers?per_page=3&demand_level=Very%20High'),
+    ]);
+    const intData = await intRes.json();
+    const schData = await schRes.json();
+    const carData = await carRes.json();
+
+    // Internship notifications
+    (intData.data||[]).slice(0,3).forEach((i, idx) => {
+      notifications.push({
+        id: `int-${idx}`,
+        type: 'internship',
+        icon: '💼',
+        iconBg: '#ebf8ff',
+        title: `New Internship: ${i.role_title} at ${i.company_name}`,
+        desc: `${i.mode} internship — ${i.stipend_per_month>0?'₹'+i.stipend_per_month.toLocaleString('en-IN')+'/month stipend':'Unpaid'} • ${i.location} • Apply by ${i.application_deadline||'Open'}`,
+        time: idx === 0 ? '2 hours ago' : idx === 1 ? 'Yesterday' : '2 days ago',
+        tag: 'New Internship',
+        tagColor: '#ebf8ff',
+        tagTextColor: '#2c5282',
+        link: '/internships-page',
+        linkText: 'Apply Now',
+        unread: idx < 2,
+      });
+    });
+
+    // Scholarship deadline notifications
+    (schData.data||[]).slice(0,3).forEach((s, idx) => {
+      const isUrgent = idx === 0;
+      notifications.push({
+        id: `sch-${idx}`,
+        type: 'scholarship',
+        icon: '🎓',
+        iconBg: '#f0fff4',
+        title: `${isUrgent?'⚠️ URGENT: ':''}Scholarship Deadline: ${s.scholarship_name.substring(0,40)}`,
+        desc: `Amount: ₹${(s.amount_per_year||0).toLocaleString('en-IN')}/year • Eligible: ${s.eligible_categories} • ${s.sponsoring_body} • Deadline: ${s.application_deadline||'Check website'}`,
+        time: idx === 0 ? 'Just now' : idx === 1 ? '3 hours ago' : 'Yesterday',
+        tag: isUrgent ? '🔴 Urgent' : 'Scholarship',
+        tagColor: isUrgent ? '#fff5f5' : '#f0fff4',
+        tagTextColor: isUrgent ? '#c53030' : '#276749',
+        link: '/scholarships-page',
+        linkText: 'Apply Now',
+        unread: idx < 2,
+      });
+    });
+
+    // Career trend notifications
+    (carData.data||[]).forEach((c, idx) => {
+      notifications.push({
+        id: `car-${idx}`,
+        type: 'career',
+        icon: '🚀',
+        iconBg: '#faf5ff',
+        title: `Trending Career: ${c.career_title}`,
+        desc: `${c.growth_rate_pct}% growth rate • Entry salary ₹${c.avg_salary_lpa_entry} LPA • ${c.demand_level} demand in India 2024`,
+        time: '1 day ago',
+        tag: 'Career Trend',
+        tagColor: '#faf5ff',
+        tagTextColor: '#6b46c1',
+        link: '/careers-page',
+        linkText: 'Explore',
+        unread: false,
+      });
+    });
+
+  } catch(e) {}
+
+  // System/AI notifications
+  const systemNotifs = [
+    {
+      id: 'sys-1', type: 'system', icon: '🤖', iconBg: '#f0f4ff',
+      title: 'AI Career Assessment Available!',
+      desc: 'Abhi tak assessment nahi kiya? AI se apna best career discover karo — sirf 10 minutes lagenge!',
+      time: '30 minutes ago', tag: 'AI Feature', tagColor: '#f0f4ff', tagTextColor: '#667eea',
+      link: '/assessment', linkText: 'Start Now', unread: true,
+    },
+    {
+      id: 'sys-2', type: 'system', icon: '📄', iconBg: '#f0fff4',
+      title: 'Resume Builder Update',
+      desc: 'Naya AI Resume Analyzer feature add hua hai! Apna resume upload karo aur score pao.',
+      time: '2 hours ago', tag: 'New Feature', tagColor: '#f0fff4', tagTextColor: '#276749',
+      link: '/resume', linkText: 'Try Now', unread: true,
+    },
+    {
+      id: 'sys-3', type: 'system', icon: '🎤', iconBg: '#fff5f7',
+      title: 'Mock Interview Practice Karo!',
+      desc: 'Real interview se pehle AI se practice karo. 6 interview types available hain!',
+      time: '1 day ago', tag: 'Practice', tagColor: '#fff5f7', tagTextColor: '#97266d',
+      link: '/mock-interview', linkText: 'Practice Now', unread: false,
+    },
+    {
+      id: 'sys-4', type: 'system', icon: '🔍', iconBg: '#fffaf0',
+      title: 'Skill Gap Analysis Ready',
+      desc: 'Apni current skills compare karo required skills se. Personalized courses aur roadmap pao!',
+      time: '2 days ago', tag: 'New', tagColor: '#fffaf0', tagTextColor: '#c05621',
+      link: '/skill-gap', linkText: 'Analyze Now', unread: false,
+    },
+    {
+      id: 'sys-5', type: 'system', icon: '📊', iconBg: '#f7fafc',
+      title: 'Progress Dashboard Updated',
+      desc: 'Apna career readiness score aur progress dekho. Charts aur analytics available hain!',
+      time: '3 days ago', tag: 'Update', tagColor: '#f7fafc', tagTextColor: '#4a5568',
+      link: '/progress', linkText: 'View Progress', unread: false,
+    },
+  ];
+
+  allNotifications = [...systemNotifs.slice(0,2), ...notifications, ...systemNotifs.slice(2)];
+
+  updateStats();
+  renderNotifications('all');
+}
+
+function updateStats() {
+  const total    = allNotifications.length;
+  const unread   = allNotifications.filter(n => n.unread).length;
+  const intCount = allNotifications.filter(n => n.type === 'internship').length;
+  const schCount = allNotifications.filter(n => n.type === 'scholarship').length;
+
+  document.getElementById('ns1').textContent = total;
+  document.getElementById('ns2').textContent = unread;
+  document.getElementById('ns3').textContent = intCount;
+  document.getElementById('ns4').textContent = schCount;
+
+  // Update badge in navbar
+  if (unread > 0) {
+    document.getElementById('notifBadge').style.display = 'flex';
+    document.getElementById('notifBadge').textContent   = unread;
+  }
+}
+
+function renderNotifications(filter) {
+  currentFilter = filter;
+  const items = filter === 'all' ? allNotifications : allNotifications.filter(n => n.type === filter);
+
+  if (!items.length) {
+    document.getElementById('notifList').innerHTML = `
+      <div style="text-align:center;padding:60px;color:#a0aec0">
+        <div style="font-size:48px;margin-bottom:12px">🔔</div>
+        <div style="font-size:16px;font-weight:600">Koi notification nahi</div>
+        <div style="font-size:13px;margin-top:8px">Is category mein abhi koi update nahi hai</div>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('notifList').innerHTML = items.map(n => `
+    <div class="notif-item ${n.unread?'unread':''}" onclick="markRead('${n.id}')">
+      <div class="notif-icon" style="background:${n.iconBg}">${n.icon}</div>
+      <div class="notif-content">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-desc">${n.desc}</div>
+        <div class="notif-meta">
+          <span class="notif-time">🕐 ${n.time}</span>
+          <span class="notif-tag" style="background:${n.tagColor};color:${n.tagTextColor}">${n.tag}</span>
+          ${n.unread ? '<span style="font-size:11px;color:#667eea;font-weight:600">● Unread</span>' : ''}
+        </div>
+      </div>
+      ${n.unread ? '<div class="unread-dot"></div>' : ''}
+      <a href="${n.link}" class="notif-action" onclick="event.stopPropagation()">${n.linkText}</a>
+    </div>`).join('');
+}
+
+function filterNotifs(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNotifications(type);
+}
+
+function markRead(id) {
+  const notif = allNotifications.find(n => n.id === id);
+  if (notif) notif.unread = false;
+  updateStats();
+  renderNotifications(currentFilter);
+}
+
+function markAllRead() {
+  allNotifications.forEach(n => n.unread = false);
+  updateStats();
+  renderNotifications(currentFilter);
+}
+
+// Init
+generateNotifications();
+
+// Auto refresh every 30 seconds
+setInterval(generateNotifications, 30000);
+</script>
+</body>
+</html>

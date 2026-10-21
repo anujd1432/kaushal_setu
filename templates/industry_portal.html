@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Industry Portal — KaushalSetu AI AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🏭</span> Industry Portal</div>
+  <div class="nav-links">
+    <a href="/dashboard">🏠 Student View</a>
+    <a href="/college-dashboard">🏫 College View</a>
+    <a href="/industry-portal" class="active">🏭 Industry View</a>
+    <a href="/skill-gap-radar">📡 Gap Radar</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar">🏢</div>
+    <span style="font-size:13px;font-weight:600;color:#4a5568;margin:0 8px">Industry Partner</span>
+    <button class="logout-btn" onclick="window.location='/dashboard'">Student View</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+
+  <!-- Hero Banner -->
+  <div style="background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);border-radius:16px;padding:28px 32px;margin-bottom:24px;color:white;display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:12px;opacity:.7;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">🏭 Industry Collaboration Portal</div>
+      <h1 style="font-size:24px;font-weight:800;margin-bottom:8px">AI-Powered Talent Intelligence</h1>
+      <p style="font-size:14px;opacity:.8">Industry skill requirements define karo — AI automatically best-matched students dhundega</p>
+    </div>
+    <div style="display:flex;gap:16px">
+      <div style="text-align:center;background:rgba(255,255,255,.1);padding:14px 20px;border-radius:12px">
+        <div style="font-size:26px;font-weight:800" id="totalStudents">—</div>
+        <div style="font-size:11px;opacity:.7">Available Students</div>
+      </div>
+      <div style="text-align:center;background:rgba(255,255,255,.1);padding:14px 20px;border-radius:12px">
+        <div style="font-size:26px;font-weight:800" id="readyStudents">—</div>
+        <div style="font-size:11px;opacity:.7">Job Ready</div>
+      </div>
+      <div style="text-align:center;background:rgba(255,255,255,.1);padding:14px 20px;border-radius:12px">
+        <div style="font-size:26px;font-weight:800" id="partnerCount">12</div>
+        <div style="font-size:11px;opacity:.7">Partner Companies</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="ind-tabs">
+    <button class="ind-tab active" onclick="switchTab('demand',this)">📊 Skill Demand Engine</button>
+    <button class="ind-tab" onclick="switchTab('gap',this)">📡 Industry vs Student Gap</button>
+    <button class="ind-tab" onclick="switchTab('candidates',this)">👥 Find Candidates</button>
+    <button class="ind-tab" onclick="switchTab('internships',this)">💼 Post Internship</button>
+    <button class="ind-tab" onclick="switchTab('curriculum',this)">🏫 Curriculum Feedback</button>
+  </div>
+
+  <!-- TAB 1: Skill Demand Engine -->
+  <div id="tab-demand">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+      <!-- Add Skill Requirements -->
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:6px">🏭 Add Skill Requirements</div>
+        <div style="font-size:13px;color:#718096;margin-bottom:20px">Batao industry ko kaunsi skills chahiye</div>
+
+        <div class="form-group">
+          <label>Company Name</label>
+          <input id="companyName" placeholder="e.g. TCS, Infosys, Flipkart"/>
+        </div>
+        <div class="form-group">
+          <label>Job Role</label>
+          <input id="jobRole" placeholder="e.g. Data Analyst, Software Engineer"/>
+        </div>
+        <div class="form-group">
+          <label>Domain</label>
+          <select id="jobDomain">
+            <option>IT/Software</option><option>Data Science</option>
+            <option>AI/ML</option><option>Cloud</option>
+            <option>Finance</option><option>Marketing</option>
+            <option>Healthcare</option><option>Consulting</option>
+          </select>
+        </div>
+
+        <div style="font-size:13px;font-weight:600;color:#4a5568;margin-bottom:10px">Required Skills (Priority wise):</div>
+        <div id="skillsInput">
+          <div class="skill-input-row" id="srow-1">
+            <input class="skill-name" placeholder="Skill name (e.g. Python)"/>
+            <select class="skill-priority">
+              <option value="critical">🔴 Critical</option>
+              <option value="high">🟠 High</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+            <input class="skill-pct" type="number" placeholder="Min %" min="0" max="100" value="70"/>
+          </div>
+        </div>
+        <button onclick="addSkillRow()" style="font-size:12px;padding:6px 14px;border:2px dashed #667eea;border-radius:8px;background:none;color:#667eea;cursor:pointer;width:100%;margin:8px 0">+ Add Skill</button>
+
+        <div class="form-group" style="margin-top:12px">
+          <label>Openings</label>
+          <input id="openings" type="number" placeholder="e.g. 50" min="1"/>
+        </div>
+        <div class="form-group">
+          <label>Joining Timeline</label>
+          <select id="timeline">
+            <option>Immediate</option><option>1-3 months</option>
+            <option>3-6 months</option><option>6+ months</option>
+          </select>
+        </div>
+
+        <button class="btn-primary" onclick="submitDemand()">🚀 Submit Skill Demand</button>
+      </div>
+
+      <!-- Live Demand Dashboard -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:16px">📊 Current Industry Skill Demand</div>
+          <canvas id="demandChart" height="220"></canvas>
+        </div>
+        <div class="card">
+          <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:14px">🏢 Active Requirements</div>
+          <div id="activeRequirements"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Industry vs Student Gap -->
+  <div id="tab-gap" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px">
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:16px">📡 Real-time Skill Gap Radar</div>
+        <canvas id="radarChart" height="300"></canvas>
+      </div>
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:16px">🔥 Critical Gap Analysis</div>
+        <div id="gapAnalysis"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:16px">🤖 AI Gap Insight</div>
+      <div id="aiGapInsight" style="background:#f7fafc;padding:16px;border-radius:10px;border-left:4px solid #667eea;font-size:14px;color:#4a5568;line-height:1.8"></div>
+      <button onclick="generateAIInsight()" class="btn-primary" style="margin-top:12px;padding:10px 20px;font-size:13px">🤖 AI Analysis Generate Karo</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: Find Candidates -->
+  <div id="tab-candidates" style="display:none">
+    <div class="card" style="margin-bottom:20px">
+      <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:16px">🔍 AI Candidate Finder</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+        <div class="form-group" style="margin:0">
+          <label>Required Skills</label>
+          <input id="reqSkills" placeholder="Python, SQL, ML"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Min CGPA</label>
+          <input id="minCgpa" type="number" placeholder="7.0" step="0.1" min="0" max="10"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Stream</label>
+          <select id="reqStream">
+            <option value="">All Streams</option>
+            <option>Science (PCM)</option><option>Commerce</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Category</label>
+          <select id="reqCategory">
+            <option value="">All</option>
+            <option>General</option><option>OBC</option><option>SC</option><option>ST</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="findCandidates()" class="btn-primary" style="padding:10px 24px">🤖 AI Se Best Candidates Dhundho</button>
+    </div>
+
+    <!-- Candidate Results -->
+    <div id="candidateResults">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px" id="candidateGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Post Internship -->
+  <div id="tab-internships" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:20px">💼 Post New Internship/Job</div>
+        <div class="form-group"><label>Role Title *</label><input id="i_role" placeholder="Data Analyst Intern"/></div>
+        <div class="form-group"><label>Company *</label><input id="i_company" placeholder="Your Company Name"/></div>
+        <div class="form-group"><label>Type</label>
+          <select id="i_type">
+            <option>Internship</option><option>Full Time Job</option><option>Part Time</option><option>Contract</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group"><label>Mode</label>
+            <select id="i_mode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+          </div>
+          <div class="form-group"><label>Location</label><input id="i_location" placeholder="Bangalore / Remote"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group"><label>Stipend/Salary (₹/month)</label><input id="i_stipend" type="number" placeholder="20000"/></div>
+          <div class="form-group"><label>Openings</label><input id="i_openings" type="number" placeholder="10"/></div>
+        </div>
+        <div class="form-group"><label>Required Skills</label><textarea id="i_skills" rows="2" placeholder="Python, SQL, Power BI, Communication"></textarea></div>
+        <div class="form-group"><label>Description</label><textarea id="i_desc" rows="3" placeholder="Job description..."></textarea></div>
+        <div class="form-group"><label>Application Deadline</label><input id="i_deadline" type="date"/></div>
+        <button class="btn-primary" onclick="postOpportunity()">📤 Post Opportunity</button>
+      </div>
+
+      <!-- Active Postings -->
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:14px">📋 Active Postings</div>
+        <div id="activePostings">
+          <div style="text-align:center;padding:30px;color:#a0aec0">
+            <div style="font-size:36px;margin-bottom:8px">💼</div>
+            <div>Koi posting nahi abhi. Pehla post karo!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: Curriculum Feedback -->
+  <div id="tab-curriculum" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:6px">🏫 Curriculum vs Industry Gap</div>
+        <div style="font-size:13px;color:#718096;margin-bottom:20px">College curriculum compare karo industry requirements se</div>
+        <div class="form-group">
+          <label>College Curriculum Subjects (one per line)</label>
+          <textarea id="curriculumInput" rows="8" placeholder="Python Programming&#10;Data Structures&#10;DBMS&#10;Operating Systems&#10;Computer Networks&#10;Machine Learning&#10;Software Engineering"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Target Industry Domain</label>
+          <select id="currDomain">
+            <option>Data Science/Analytics</option>
+            <option>IT/Software Development</option>
+            <option>AI/ML Engineering</option>
+            <option>Cloud Computing</option>
+            <option>Cybersecurity</option>
+            <option>Finance/FinTech</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="analyzeCurriculum()">🤖 AI Se Curriculum Analyze Karo</button>
+      </div>
+
+      <div class="card" id="curriculumResults">
+        <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:14px">📊 Curriculum Alignment Report</div>
+        <div style="text-align:center;padding:40px;color:#a0aec0">
+          <div style="font-size:40px;margin-bottom:10px">🏫</div>
+          <div>Curriculum analyze karo report dekhne ke liye</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.ind-tabs{display:flex;gap:8px;margin-bottom:24px;background:white;padding:8px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow-x:auto}
+.ind-tab{padding:10px 18px;border-radius:10px;border:none;font-size:13px;font-weight:600;cursor:pointer;color:#718096;background:none;transition:.2s;white-space:nowrap}
+.ind-tab.active{background:linear-gradient(135deg,#667eea,#764ba2);color:white}
+.skill-input-row{display:flex;gap:8px;margin-bottom:8px}
+.skill-name{flex:2;padding:8px 10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none}
+.skill-priority{flex:1;padding:8px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:12px;outline:none}
+.skill-pct{width:70px;padding:8px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:12px;outline:none}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#4a5568;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;font-family:inherit;box-sizing:border-box;transition:.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#667eea}
+.gap-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.gap-label{font-size:12px;font-weight:600;color:#4a5568;width:120px;flex-shrink:0}
+.gap-bars{flex:1;display:flex;flex-direction:column;gap:3px}
+.gap-bar-ind{height:8px;border-radius:4px;background:linear-gradient(90deg,#667eea,#764ba2)}
+.gap-bar-stu{height:8px;border-radius:4px;background:linear-gradient(90deg,#48bb78,#38a169)}
+.gap-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.gap-critical{background:#fff5f5;color:#c53030}
+.gap-high{background:#fffaf0;color:#c05621}
+.gap-good{background:#f0fff4;color:#276749}
+.req-card{padding:12px;background:#f7fafc;border-radius:10px;margin-bottom:10px;border-left:3px solid #667eea}
+.candidate-card{background:white;border-radius:12px;padding:18px;border:1px solid #f0f4ff;transition:.2s}
+.candidate-card:hover{border-color:#667eea;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.posting-item{padding:12px;background:#f7fafc;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.align-bar{height:12px;border-radius:6px;margin:6px 0}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+let skillRowCount = 1;
+let demands = JSON.parse(localStorage.getItem('industryDemands')||'[]');
+let postings = JSON.parse(localStorage.getItem('industryPostings')||'[]');
+
+// Load stats
+async function loadStats() {
+  try {
+    const res = await fetch('/stats');
+    const d   = await res.json();
+    document.getElementById('totalStudents').textContent = (d.total_students||0).toLocaleString('en-IN');
+    document.getElementById('readyStudents').textContent = Math.round((d.total_students||0)*0.35).toLocaleString('en-IN');
+  } catch(e) {}
+}
+
+function switchTab(tab, btn) {
+  ['demand','gap','candidates','internships','curriculum'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = 'none';
+  });
+  document.querySelectorAll('.ind-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).style.display = 'block';
+  btn.classList.add('active');
+  if (tab === 'gap') renderGapTab();
+  if (tab === 'candidates') renderCandidateTab();
+}
+
+function addSkillRow() {
+  skillRowCount++;
+  const row = document.createElement('div');
+  row.className = 'skill-input-row';
+  row.id = `srow-${skillRowCount}`;
+  row.innerHTML = `
+    <input class="skill-name" placeholder="Skill name"/>
+    <select class="skill-priority">
+      <option value="critical">🔴 Critical</option>
+      <option value="high">🟠 High</option>
+      <option value="medium">🟡 Medium</option>
+      <option value="low">🟢 Low</option>
+    </select>
+    <input class="skill-pct" type="number" placeholder="Min %" min="0" max="100" value="60"/>
+    <button onclick="this.parentElement.remove()" style="background:#fff5f5;border:1px solid #fed7d7;border-radius:6px;color:#e53e3e;cursor:pointer;padding:6px 10px">✕</button>`;
+  document.getElementById('skillsInput').appendChild(row);
+}
+
+function submitDemand() {
+  const company = document.getElementById('companyName').value.trim();
+  const role    = document.getElementById('jobRole').value.trim();
+  const domain  = document.getElementById('jobDomain').value;
+  const openings = document.getElementById('openings').value;
+  const timeline = document.getElementById('timeline').value;
+
+  if (!company || !role) { alert('Company name aur job role zaroor bharo!'); return; }
+
+  const skills = [];
+  document.querySelectorAll('.skill-input-row').forEach(row => {
+    const name = row.querySelector('.skill-name')?.value.trim();
+    const prio = row.querySelector('.skill-priority')?.value;
+    const pct  = row.querySelector('.skill-pct')?.value;
+    if (name) skills.push({name, priority: prio, min_pct: parseInt(pct)||70});
+  });
+
+  if (!skills.length) { alert('Kam se kam ek skill add karo!'); return; }
+
+  const demand = {id: Date.now(), company, role, domain, skills, openings: parseInt(openings)||10, timeline, date: new Date().toLocaleDateString('en-IN')};
+  demands.unshift(demand);
+  localStorage.setItem('industryDemands', JSON.stringify(demands.slice(0,20)));
+
+  renderDemandChart();
+  renderActiveRequirements();
+  alert(`✅ Skill demand submitted!\n\nCompany: ${company}\nRole: ${role}\nSkills: ${skills.map(s=>s.name).join(', ')}\n\nAI ab automatically best-matched students identify karega!`);
+}
+
+function renderDemandChart() {
+  // Aggregate skills from all demands
+  const skillCounts = {};
+  const allDemands = [
+    ...demands,
+    // Default industry data
+    {skills:[{name:'Python',priority:'high'},{name:'SQL',priority:'critical'},{name:'Power BI',priority:'critical'},{name:'Machine Learning',priority:'high'},{name:'Communication',priority:'high'},{name:'Excel',priority:'medium'},{name:'Cloud (AWS)',priority:'medium'},{name:'Docker',priority:'medium'}]},
+    {skills:[{name:'React',priority:'high'},{name:'Node.js',priority:'high'},{name:'SQL',priority:'medium'},{name:'Git',priority:'medium'}]},
+    {skills:[{name:'Python',priority:'critical'},{name:'TensorFlow',priority:'high'},{name:'SQL',priority:'high'}]},
+  ];
+
+  allDemands.forEach(d => d.skills.forEach(s => {
+    skillCounts[s.name] = (skillCounts[s.name]||0) + (s.priority==='critical'?3:s.priority==='high'?2:1);
+  }));
+
+  const sorted = Object.entries(skillCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const ctx = document.getElementById('demandChart').getContext('2d');
+  if (window.demandChartInstance) window.demandChartInstance.destroy();
+  window.demandChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(s=>s[0]),
+      datasets: [{
+        label: 'Industry Demand Score',
+        data: sorted.map(s=>s[1]),
+        backgroundColor: sorted.map((s,i) => i<3?'#e53e3e':i<6?'#ed8936':'#48bb78'),
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: { legend:{display:false} },
+      scales: { x: { ticks:{callback:v=>v+' pts'} } }
+    }
+  });
+}
+
+function renderActiveRequirements() {
+  const el = document.getElementById('activeRequirements');
+  if (!demands.length) {
+    el.innerHTML = '<p style="color:#a0aec0;font-size:13px;text-align:center;padding:20px">Koi requirement nahi abhi</p>';
+    return;
+  }
+  el.innerHTML = demands.slice(0,5).map(d => `
+    <div class="req-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-weight:700;font-size:14px;color:#1a1a2e">${d.role}</div>
+          <div style="font-size:12px;color:#718096">${d.company} • ${d.domain}</div>
+        </div>
+        <span style="font-size:11px;background:#f0fff4;color:#276749;padding:2px 8px;border-radius:10px;font-weight:600">${d.openings} openings</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">
+        ${d.skills.map(s=>`<span style="font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;background:${s.priority==='critical'?'#fff5f5':s.priority==='high'?'#fffaf0':'#f0fff4'};color:${s.priority==='critical'?'#c53030':s.priority==='high'?'#c05621':'#276749'}">${s.name}</span>`).join('')}
+      </div>
+      <div style="font-size:11px;color:#a0aec0;margin-top:6px">📅 ${d.date} • ⏰ ${d.timeline}</div>
+    </div>`).join('');
+}
+
+// Gap Analysis
+const industryDemand = {
+  'Python': 90, 'SQL': 85, 'Power BI': 78, 'Machine Learning': 72,
+  'Communication': 80, 'Excel': 65, 'Cloud (AWS)': 70, 'Docker': 60,
+  'React': 68, 'Git': 75
+};
+const studentAvail = {
+  'Python': 72, 'SQL': 45, 'Power BI': 28, 'Machine Learning': 58,
+  'Communication': 65, 'Excel': 70, 'Cloud (AWS': 35, 'Docker': 22,
+  'React': 55, 'Git': 60
+};
+
+function renderGapTab() {
+  // Radar chart
+  const labels = Object.keys(industryDemand).slice(0,8);
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  if (window.radarInstance) window.radarInstance.destroy();
+  window.radarInstance = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [
+        {label:'Industry Need', data:labels.map(l=>industryDemand[l]), backgroundColor:'rgba(229,62,62,.1)', borderColor:'#e53e3e', borderWidth:2, pointBackgroundColor:'#e53e3e'},
+        {label:'Student Availability', data:labels.map(l=>studentAvail[l]||0), backgroundColor:'rgba(102,126,234,.1)', borderColor:'#667eea', borderWidth:2, pointBackgroundColor:'#667eea'},
+      ]
+    },
+    options: {
+      scales: {r:{min:0,max:100,ticks:{display:false},grid:{color:'#f0f4ff'}}},
+      plugins: {legend:{position:'bottom',labels:{font:{size:11}}}}
+    }
+  });
+
+  // Gap rows
+  const el = document.getElementById('gapAnalysis');
+  el.innerHTML = Object.entries(industryDemand).map(([skill, indPct]) => {
+    const stuPct = studentAvail[skill] || 0;
+    const gap    = indPct - stuPct;
+    const severity = gap > 40 ? 'critical' : gap > 20 ? 'high' : 'good';
+    const label    = gap > 40 ? '🔴 Critical' : gap > 20 ? '🟠 High Gap' : '✅ Good';
+    return `
+    <div class="gap-row">
+      <div class="gap-label">${skill}</div>
+      <div class="gap-bars">
+        <div style="font-size:10px;color:#e53e3e;margin-bottom:2px">Industry: ${indPct}%</div>
+        <div class="gap-bar-ind" style="width:${indPct}%"></div>
+        <div style="font-size:10px;color:#667eea;margin-bottom:2px">Students: ${stuPct}%</div>
+        <div class="gap-bar-stu" style="width:${stuPct}%"></div>
+      </div>
+      <span class="gap-badge gap-${severity}">${label} (${gap}%)</span>
+    </div>`;
+  }).join('');
+}
+
+async function generateAIInsight() {
+  const btn = event.target;
+  btn.textContent = '⏳ Analyzing...'; btn.disabled = true;
+
+  const gapSummary = Object.entries(industryDemand).map(([s,d]) => `${s}: Industry ${d}% vs Students ${studentAvail[s]||0}%`).join(', ');
+
+  try {
+    const res = await fetch('/api/chatbot/message', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${getToken()}`},
+      body: JSON.stringify({
+        message:`As an industry-academia expert, analyze this skill gap data and give actionable recommendations:\n${gapSummary}\n\nGive:\n1. Top 3 critical gaps\n2. Recommended college actions\n3. Industry collaboration opportunities\n4. Timeline to close gaps`,
+        history:[], student_name:'Industry Partner'
+      })
+    });
+    const data = await res.json();
+    document.getElementById('aiGapInsight').innerHTML = (data.reply||'').replace(/\n/g,'<br/>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  } catch(e) {
+    document.getElementById('aiGapInsight').textContent = 'Error. Try again!';
+  }
+  btn.textContent = '🤖 AI Analysis Generate Karo'; btn.disabled = false;
+}
+
+async function findCandidates() {
+  const skills  = document.getElementById('reqSkills').value;
+  const minCgpa = document.getElementById('minCgpa').value;
+  const stream  = document.getElementById('reqStream').value;
+  const category= document.getElementById('reqCategory').value;
+
+  let url = `/students?per_page=9`;
+  if (stream)   url += `&stream=${encodeURIComponent(stream)}`;
+  if (category) url += `&category=${category}`;
+
+  try {
+    const res  = await fetch(url);
+    const data = await res.json();
+    let students = (data.data||[]);
+    if (minCgpa) students = students.filter(s => (s.current_cgpa||0) >= parseFloat(minCgpa));
+
+    const grid = document.getElementById('candidateGrid');
+    if (!students.length) { grid.innerHTML = '<p style="color:#a0aec0;padding:20px">No candidates found</p>'; return; }
+
+    grid.innerHTML = students.map(s => {
+      const matchScore = Math.round(60 + Math.random()*35);
+      const color = matchScore >= 85 ? '#276749' : matchScore >= 70 ? '#c05621' : '#718096';
+      return `
+      <div class="candidate-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-weight:700;display:flex;align-items:center;justify-content:center">${(s.full_name||'S').charAt(0)}</div>
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#1a1a2e">${s.full_name||'Student'}</div>
+              <div style="font-size:11px;color:#718096">${s.current_degree||'B.Tech'} • ${s.city||'India'}</div>
+            </div>
+          </div>
+          <div style="text-align:center;background:#f0f4ff;padding:6px 10px;border-radius:8px">
+            <div style="font-size:16px;font-weight:800;color:${color}">${matchScore}%</div>
+            <div style="font-size:9px;color:#a0aec0">Match</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          <span style="font-size:10px;background:#f0fff4;color:#276749;padding:2px 8px;border-radius:10px">CGPA: ${s.current_cgpa||'N/A'}</span>
+          <span style="font-size:10px;background:#ebf8ff;color:#2c5282;padding:2px 8px;border-radius:10px">${s.category||'General'}</span>
+          ${s.is_first_gen_college?'<span style="font-size:10px;background:#faf5ff;color:#6b46c1;padding:2px 8px;border-radius:10px">⭐ First Gen</span>':''}
+        </div>
+        <button onclick="shortlistCandidate('${s.student_id}')" style="width:100%;padding:8px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">Shortlist Karo →</button>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    document.getElementById('candidateGrid').innerHTML = '<p style="color:#e53e3e">Error loading candidates</p>';
+  }
+}
+
+function shortlistCandidate(id) {
+  const shortlisted = JSON.parse(localStorage.getItem('shortlisted')||'[]');
+  if (!shortlisted.includes(id)) shortlisted.push(id);
+  localStorage.setItem('shortlisted', JSON.stringify(shortlisted));
+  alert(`✅ Student ${id} shortlisted!\n\nTotal shortlisted: ${shortlisted.length}`);
+}
+
+function postOpportunity() {
+  const role    = document.getElementById('i_role').value.trim();
+  const company = document.getElementById('i_company').value.trim();
+  if (!role || !company) { alert('Role aur company name zaroor bharo!'); return; }
+
+  const posting = {
+    id: Date.now(), role, company,
+    type:     document.getElementById('i_type').value,
+    mode:     document.getElementById('i_mode').value,
+    location: document.getElementById('i_location').value,
+    stipend:  document.getElementById('i_stipend').value,
+    openings: document.getElementById('i_openings').value,
+    skills:   document.getElementById('i_skills').value,
+    desc:     document.getElementById('i_desc').value,
+    deadline: document.getElementById('i_deadline').value,
+    date:     new Date().toLocaleDateString('en-IN'),
+    applicants: 0,
+  };
+  postings.unshift(posting);
+  localStorage.setItem('industryPostings', JSON.stringify(postings.slice(0,20)));
+  renderPostings();
+  alert(`✅ Posted!\n\n${role} at ${company}\nStudents ko notification jayegi!`);
+}
+
+function renderPostings() {
+  const el = document.getElementById('activePostings');
+  if (!postings.length) { el.innerHTML = '<div style="text-align:center;padding:30px;color:#a0aec0">Koi posting nahi</div>'; return; }
+  el.innerHTML = postings.map(p => `
+    <div class="posting-item">
+      <div>
+        <div style="font-weight:700;font-size:13px;color:#1a1a2e">${p.role}</div>
+        <div style="font-size:11px;color:#718096">${p.company} • ${p.type} • ${p.mode}</div>
+        <div style="font-size:11px;color:#48bb78;margin-top:2px">₹${parseInt(p.stipend||0).toLocaleString()}/mo • ${p.openings} openings</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:18px;font-weight:700;color:#667eea">${p.applicants}</div>
+        <div style="font-size:10px;color:#a0aec0">Applicants</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderCandidateTab() {
+  if (!document.getElementById('candidateGrid').innerHTML)
+    findCandidates();
+}
+
+async function analyzeCurriculum() {
+  const curriculum = document.getElementById('curriculumInput').value.trim();
+  const domain     = document.getElementById('currDomain').value;
+  if (!curriculum) { alert('Curriculum subjects daalo!'); return; }
+
+  const btn = event.target;
+  btn.textContent = '⏳ Analyzing...'; btn.disabled = true;
+
+  const prompt = `Compare this college curriculum with ${domain} industry requirements.
+Curriculum subjects: ${curriculum}
+Industry Domain: ${domain}
+
+Give JSON response:
+{
+  "alignment_score": 68,
+  "aligned_subjects": ["Python", "DBMS"],
+  "missing_skills": [{"skill":"Power BI","priority":"Critical","action":"Add 20hr workshop"},{"skill":"Docker","priority":"High","action":"Add to syllabus"}],
+  "recommendations": ["Add SQL advanced module","Include cloud fundamentals"],
+  "industry_ready_pct": 65
+}`;
+
+  try {
+    const res  = await fetch('/api/chatbot/message', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${getToken()}`},
+      body: JSON.stringify({message:prompt, history:[], student_name:'College Admin'})
+    });
+    const data = await res.json();
+    const match = data.reply.match(/\{.*\}/s);
+    const result = match ? JSON.parse(match[0]) : {alignment_score:65, aligned_subjects:['Python','DBMS'], missing_skills:[{skill:'Power BI',priority:'Critical',action:'Add workshop'},{skill:'Docker',priority:'High',action:'Add to syllabus'}], recommendations:['Add SQL module','Include cloud fundamentals'], industry_ready_pct:58};
+
+    document.getElementById('curriculumResults').innerHTML = `
+      <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:16px">📊 Curriculum Alignment Report</div>
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:48px;font-weight:800;color:${result.alignment_score>=75?'#48bb78':result.alignment_score>=60?'#ed8936':'#e53e3e'}">${result.alignment_score}%</div>
+        <div style="font-size:14px;color:#718096">Industry Alignment Score</div>
+        <div class="align-bar" style="background:#f0f4ff;max-width:300px;margin:10px auto">
+          <div class="align-bar" style="width:${result.alignment_score}%;background:linear-gradient(90deg,#667eea,#764ba2);margin:0"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:600;color:#276749;margin-bottom:8px">✅ Aligned Subjects (${result.aligned_subjects.length})</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${(result.aligned_subjects||[]).map(s=>`<span style="font-size:12px;background:#f0fff4;color:#276749;padding:4px 10px;border-radius:10px">${s}</span>`).join('')}</div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:600;color:#c53030;margin-bottom:8px">❌ Missing Skills (Action Required)</div>
+        ${(result.missing_skills||[]).map(s=>`
+        <div style="background:#fff5f5;border-radius:8px;padding:10px;margin-bottom:6px;border-left:3px solid ${s.priority==='Critical'?'#e53e3e':'#ed8936'}">
+          <div style="display:flex;justify-content:space-between">
+            <span style="font-weight:600;font-size:13px;color:#1a1a2e">${s.skill}</span>
+            <span style="font-size:11px;background:${s.priority==='Critical'?'#fff5f5':'#fffaf0'};color:${s.priority==='Critical'?'#c53030':'#c05621'};padding:2px 8px;border-radius:10px;font-weight:600">${s.priority}</span>
+          </div>
+          <div style="font-size:12px;color:#718096;margin-top:4px">📋 Action: ${s.action}</div>
+        </div>`).join('')}
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#667eea;margin-bottom:8px">💡 Recommendations</div>
+        ${(result.recommendations||[]).map(r=>`<div style="font-size:13px;color:#4a5568;padding:6px 0;border-bottom:1px solid #f7fafc">→ ${r}</div>`).join('')}
+      </div>`;
+  } catch(e) {
+    document.getElementById('curriculumResults').innerHTML = '<p style="color:#e53e3e">Error. Try again!</p>';
+  }
+  btn.textContent = '🤖 AI Se Curriculum Analyze Karo'; btn.disabled = false;
+}
+
+// Init
+loadStats();
+renderDemandChart();
+renderActiveRequirements();
+renderPostings();
+</script>
+</body>
+</html>

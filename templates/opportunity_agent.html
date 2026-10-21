@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Opportunity Agent — KaushalSetu AI</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><span>🎯</span> KaushalSetu AI</div>
+  <div class="nav-links">
+    <a href="/dashboard">🏠 Home</a>
+    <a href="/internships-page">💼 Internships</a>
+    <a href="/scholarships-page">🎓 Scholarships</a>
+    <a href="/jobs">💼 Jobs</a>
+    <a href="/chatbot">🤖 AI Chat</a>
+  </div>
+  <div class="nav-user">
+    <div class="avatar" id="avatarText">S</div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <div class="page-title">🤖 Opportunity Agent</div>
+  <div class="page-sub">AI khud dhundega tumhare liye best opportunities — search karne ki zaroorat nahi!</div>
+
+  <!-- Agent Status Banner -->
+  <div class="agent-banner" id="agentBanner">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="agent-avatar">🤖</div>
+      <div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:4px">Opportunity Agent Active!</div>
+        <div style="font-size:13px;opacity:.8" id="agentStatus">Aapke profile ke liye best opportunities scan kar raha hoon...</div>
+      </div>
+    </div>
+    <div class="agent-stats">
+      <div class="agent-stat-item">
+        <div style="font-size:24px;font-weight:800" id="totalFound">0</div>
+        <div style="font-size:11px;opacity:.8">Total Found</div>
+      </div>
+      <div class="agent-stat-item">
+        <div style="font-size:24px;font-weight:800" id="newToday">0</div>
+        <div style="font-size:11px;opacity:.8">New Today</div>
+      </div>
+      <div class="agent-stat-item">
+        <div style="font-size:24px;font-weight:800" id="urgentCount">0</div>
+        <div style="font-size:11px;opacity:.8">Urgent</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Setup -->
+  <div id="profileSetup" style="display:none">
+    <div class="card" style="margin-bottom:24px">
+      <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:16px">⚙️ Agent Profile Setup</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+        <div class="form-group">
+          <label>Your Category</label>
+          <select id="agentCategory">
+            <option>General</option><option>OBC</option>
+            <option>SC</option><option>ST</option><option>EWS</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Current Degree</label>
+          <select id="agentDegree">
+            <option>B.Tech</option><option>B.Sc</option><option>BCA</option>
+            <option>BBA</option><option>B.Com</option><option>BA</option><option>MBA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Target Domain</label>
+          <select id="agentDomain">
+            <option>IT/Software</option><option>Data Science</option>
+            <option>Finance</option><option>Government</option>
+            <option>Marketing</option><option>Healthcare</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="runAgent()">🤖 Agent Activate Karo!</button>
+    </div>
+  </div>
+
+  <!-- Scanning Animation -->
+  <div id="scanningDiv" style="display:none;text-align:center;padding:40px;background:white;border-radius:16px;margin-bottom:24px">
+    <div class="scanning-ring">
+      <div class="scan-dot"></div>
+    </div>
+    <div style="font-size:18px;font-weight:700;color:#1a1a2e;margin:20px 0 8px">🤖 Agent Scanning...</div>
+    <div id="scanMsg" style="font-size:14px;color:#718096">Database scan ho rahi hai...</div>
+    <div class="scan-progress">
+      <div class="scan-bar" id="scanBar"></div>
+    </div>
+  </div>
+
+  <!-- Opportunities Grid -->
+  <div id="opportunitiesDiv" style="display:none">
+
+    <!-- Filter Tabs -->
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="opp-tab active" onclick="filterOpps('all',this)">🌐 All Opportunities</button>
+      <button class="opp-tab" onclick="filterOpps('internship',this)">💼 Internships</button>
+      <button class="opp-tab" onclick="filterOpps('scholarship',this)">🎓 Scholarships</button>
+      <button class="opp-tab" onclick="filterOpps('job',this)">🏢 Jobs</button>
+      <button class="opp-tab" onclick="filterOpps('hackathon',this)">💡 Hackathons</button>
+      <button class="opp-tab" onclick="filterOpps('urgent',this)">🔴 Urgent</button>
+    </div>
+
+    <!-- Opportunities List -->
+    <div id="oppList" style="display:flex;flex-direction:column;gap:14px"></div>
+
+    <!-- Re-scan Button -->
+    <div style="text-align:center;margin-top:24px">
+      <button onclick="runAgent()" class="btn-primary" style="padding:12px 32px">🔄 Agent Re-run Karo</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.agent-banner{background:linear-gradient(135deg,#0f0c29,#302b63);border-radius:16px;padding:24px 28px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;color:white}
+.agent-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(102,126,234,.4)}50%{box-shadow:0 0 0 12px rgba(102,126,234,0)}}
+.agent-stats{display:flex;gap:16px}
+.agent-stat-item{text-align:center;background:rgba(255,255,255,.1);padding:12px 20px;border-radius:12px;min-width:80px}
+.scanning-ring{width:80px;height:80px;border:4px solid #f0f4ff;border-top:4px solid #667eea;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto;position:relative}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan-dot{width:12px;height:12px;background:#667eea;border-radius:50%;position:absolute;top:-6px;left:50%;transform:translateX(-50%)}
+.scan-progress{background:#f0f4ff;border-radius:99px;height:8px;margin:16px auto 0;max-width:300px}
+.scan-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#667eea,#764ba2);transition:width .3s;width:0%}
+.opp-tab{padding:9px 18px;border:2px solid #e2e8f0;border-radius:20px;background:white;font-size:13px;font-weight:600;color:#718096;cursor:pointer;transition:.2s}
+.opp-tab.active{background:#667eea;color:white;border-color:#667eea}
+.opp-card{background:white;border-radius:14px;padding:20px;border:1px solid #f0f4ff;transition:.2s;display:flex;gap:16px;align-items:flex-start}
+.opp-card:hover{border-color:#667eea;box-shadow:0 4px 16px rgba(0,0,0,.08);transform:translateX(4px)}
+.opp-card.urgent{border-left:4px solid #e53e3e}
+.opp-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.opp-match{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.match-high{background:#f0fff4;color:#276749}
+.match-med{background:#fffaf0;color:#c05621}
+.urgency-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px}
+.urgency-high{background:#fff5f5;color:#c53030}
+.urgency-med{background:#fffaf0;color:#c05621}
+.urgency-low{background:#f0fff4;color:#276749}
+.apply-now-btn{padding:8px 18px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.2s}
+.apply-now-btn:hover{opacity:.9}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#4a5568;margin-bottom:5px}
+.form-group select{width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none}
+</style>
+
+<script src="/static/js/main.js"></script>
+<script>
+const token = getToken();
+if (!token) window.location.href = '/login';
+const s = getStudent();
+if (s) document.getElementById('avatarText').textContent = (s.full_name||'S').charAt(0).toUpperCase();
+
+let allOpportunities = [];
+let currentFilter = 'all';
+
+// Auto run agent on load
+window.onload = () => runAgent();
+
+async function runAgent() {
+  document.getElementById('opportunitiesDiv').style.display = 'none';
+  document.getElementById('scanningDiv').style.display = 'block';
+
+  // Scanning animation
+  const msgs = [
+    '5,000+ internships scan ho rahi hain...',
+    '2,000+ scholarships check ho rahi hain...',
+    'Latest jobs match ho rahe hain...',
+    'Hackathons aur competitions dhundhe ja rahe hain...',
+    'Aapke profile se match kar rahe hain...',
+    'Best opportunities sort ho rahi hain...',
+  ];
+  let pct = 0;
+  let mi  = 0;
+  const interval = setInterval(() => {
+    pct = Math.min(pct + 16, 96);
+    document.getElementById('scanBar').style.width  = pct + '%';
+    document.getElementById('scanMsg').textContent  = msgs[mi % msgs.length];
+    mi++;
+  }, 800);
+
+  try {
+    // Fetch real data
+    const [intRes, schRes] = await Promise.all([
+      fetch('/internships?per_page=20'),
+      fetch('/scholarships?per_page=20'),
+    ]);
+    const intData = await intRes.json();
+    const schData = await schRes.json();
+
+    clearInterval(interval);
+    document.getElementById('scanBar').style.width = '100%';
+
+    // Build opportunities from real data
+    const opps = [];
+
+    // Internships
+    (intData.data||[]).slice(0,8).forEach((i, idx) => {
+      const match = Math.round(85 - idx * 3 + Math.random() * 10);
+      opps.push({
+        id: `int-${i.internship_id}`,
+        type: 'internship',
+        icon: '💼',
+        iconBg: '#ebf8ff',
+        title: i.role_title,
+        org: i.company_name,
+        desc: `${i.mode} • ${i.location} • ${i.duration_months} months`,
+        match,
+        stipend: i.stipend_per_month > 0 ? `₹${i.stipend_per_month.toLocaleString('en-IN')}/mo` : 'Unpaid',
+        deadline: i.application_deadline || 'Open',
+        urgent: idx < 2,
+        new: idx < 3,
+        link: '/internships-page',
+        tags: [i.domain||'IT', i.mode, i.stipend_per_month>0?'Paid':'Unpaid'],
+      });
+    });
+
+    // Scholarships
+    (schData.data||[]).slice(0,8).forEach((sc, idx) => {
+      const match = Math.round(88 - idx * 4 + Math.random() * 8);
+      opps.push({
+        id: `sch-${sc.scholarship_id}`,
+        type: 'scholarship',
+        icon: '🎓',
+        iconBg: '#f0fff4',
+        title: sc.scholarship_name.length > 45 ? sc.scholarship_name.substring(0,45)+'...' : sc.scholarship_name,
+        org: sc.sponsoring_body,
+        desc: `₹${(sc.amount_per_year||0).toLocaleString('en-IN')}/year • ${sc.eligible_categories} • ${sc.eligible_gender}`,
+        match,
+        stipend: `₹${(sc.amount_per_year||0).toLocaleString('en-IN')}/yr`,
+        deadline: sc.application_deadline || 'Check website',
+        urgent: idx < 2,
+        new: idx < 4,
+        link: '/scholarships-page',
+        tags: [sc.eligible_categories, sc.eligible_gender, sc.first_gen_preferred?'First Gen':'All'],
+      });
+    });
+
+    // Add jobs + hackathons (static)
+    const extraOpps = [
+      {id:'job-1',type:'job',icon:'🏢',iconBg:'#faf5ff',title:'Software Engineer',org:'TCS',desc:'Full Time • Bangalore • Fresher',match:90,stipend:'₹4-7 LPA',deadline:'Open',urgent:false,new:true,link:'/jobs',tags:['IT','Fresher','Full Time']},
+      {id:'job-2',type:'job',icon:'🏢',iconBg:'#faf5ff',title:'Data Analyst',org:'Infosys',desc:'Full Time • Pune • Fresher',match:85,stipend:'₹4-6 LPA',deadline:'15 days',urgent:true,new:true,link:'/jobs',tags:['Data','Fresher','Hybrid']},
+      {id:'hack-1',type:'hackathon',icon:'💡',iconBg:'#fffaf0',title:'Smart India Hackathon 2024',org:'Government of India',desc:'National Level • ₹1 Lakh Prize • Team of 6',match:95,stipend:'₹1 Lakh Prize',deadline:'30 Dec 2024',urgent:true,new:true,link:'https://sih.gov.in',tags:['Hackathon','National','Prize']},
+      {id:'hack-2',type:'hackathon',icon:'💡',iconBg:'#fffaf0',title:'HackWithInfy',org:'Infosys',desc:'Online Hackathon • Students Only',match:82,stipend:'₹50,000 Prize',deadline:'20 Jan 2025',urgent:false,new:true,link:'https://infosys.com',tags:['Hackathon','Online','Students']},
+      {id:'comp-1',type:'hackathon',icon:'🏆',iconBg:'#fff5f0',title:'NPTEL Online Certification',org:'IIT/NPTEL',desc:'Free Certification • 4-12 weeks',match:88,stipend:'Free Certificate',deadline:'Ongoing',urgent:false,new:false,link:'https://nptel.ac.in',tags:['Certificate','Free','IIT']},
+    ];
+
+    allOpportunities = [...opps, ...extraOpps].sort((a,b) => b.match - a.match);
+
+    // Update stats
+    document.getElementById('totalFound').textContent = allOpportunities.length;
+    document.getElementById('newToday').textContent   = allOpportunities.filter(o => o.new).length;
+    document.getElementById('urgentCount').textContent = allOpportunities.filter(o => o.urgent).length;
+    document.getElementById('agentStatus').textContent = `${allOpportunities.length} opportunities mili! Aapke profile ke liye match ki gayi hain.`;
+
+    setTimeout(() => {
+      document.getElementById('scanningDiv').style.display    = 'none';
+      document.getElementById('opportunitiesDiv').style.display = 'block';
+      renderOpportunities('all');
+    }, 500);
+
+  } catch(e) {
+    clearInterval(interval);
+    document.getElementById('scanningDiv').style.display = 'none';
+    document.getElementById('opportunitiesDiv').style.display = 'block';
+  }
+}
+
+function renderOpportunities(filter) {
+  currentFilter = filter;
+  let items = filter === 'all' ? allOpportunities :
+              filter === 'urgent' ? allOpportunities.filter(o => o.urgent) :
+              allOpportunities.filter(o => o.type === filter);
+
+  if (!items.length) {
+    document.getElementById('oppList').innerHTML = `
+      <div style="text-align:center;padding:40px;background:white;border-radius:14px;color:#a0aec0">
+        <div style="font-size:40px;margin-bottom:12px">🔍</div>
+        <div style="font-size:15px;font-weight:600">Koi opportunity nahi mili</div>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('oppList').innerHTML = items.map(o => {
+    const matchClass = o.match >= 85 ? 'match-high' : 'match-med';
+    const urgClass   = o.urgent ? 'urgency-high' : o.match >= 80 ? 'urgency-med' : 'urgency-low';
+    const urgLabel   = o.urgent ? '🔴 Urgent' : o.new ? '🆕 New' : '✅ Open';
+    return `
+    <div class="opp-card ${o.urgent?'urgent':''}">
+      <div class="opp-icon" style="background:${o.iconBg}">${o.icon}</div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:2px">${o.title}</div>
+            <div style="font-size:13px;color:#718096">${o.org}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="urgency-badge ${urgClass}">${urgLabel}</span>
+            <span class="opp-match ${matchClass}">🎯 ${o.match}% Match</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#4a5568;margin-bottom:8px">${o.desc}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+          ${(o.tags||[]).map(t=>`<span style="font-size:10px;background:#f0f4ff;color:#667eea;padding:2px 8px;border-radius:10px">${t}</span>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;gap:16px;font-size:12px;color:#718096">
+            <span>💰 ${o.stipend}</span>
+            <span>📅 Deadline: ${o.deadline}</span>
+          </div>
+          <button class="apply-now-btn" onclick="applyOpp('${o.id}','${o.title}','${o.org}','${o.link}')">Apply Now →</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterOpps(filter, btn) {
+  document.querySelectorAll('.opp-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderOpportunities(filter);
+}
+
+function applyOpp(id, title, org, link) {
+  const applied = JSON.parse(localStorage.getItem('agentApplied')||'[]');
+  if (!applied.includes(id)) {
+    applied.push(id);
+    localStorage.setItem('agentApplied', JSON.stringify(applied));
+  }
+  if (link.startsWith('http')) window.open(link,'_blank');
+  else window.location.href = link;
+}
+</script>
+</body>
+</html>

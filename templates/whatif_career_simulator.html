@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What-if Career Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12141c;
+    --bg-panel: #191c26;
+    --cyan: #29d3d9;
+    --coral: #ff6a4d;
+    --gold: #ffcc4d;
+    --text: #edeef2;
+    --text-dim: #8a8d9c;
+    --line: #2a2d3a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 50% 0%, rgba(41,211,217,0.08), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(255,106,77,0.08), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:32px 20px 80px;
+  }
+  .wrap{max-width:920px; margin:0 auto;}
+
+  header{text-align:center; margin-bottom:36px;}
+  .kicker{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--text-dim);
+    letter-spacing:0.04em;
+  }
+  h1{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(28px, 5vw, 44px);
+    line-height:1.05;
+    margin:8px 0 6px;
+  }
+  .sub{color:var(--text-dim); font-size:15px; max-width:520px; margin:0 auto;}
+
+  /* ---- Setup form ---- */
+  .setup{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px;
+    margin-bottom:28px;
+  }
+  .row{display:grid; grid-template-columns:1fr; gap:14px;}
+  @media(min-width:640px){ .row.two{grid-template-columns:1fr 1fr;} }
+  label{display:block; font-size:13px; color:var(--text-dim); margin-bottom:6px;}
+  input, select{
+    width:100%;
+    background:#0e1017;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 13px;
+    color:var(--text);
+    font-size:14px;
+    font-family:inherit;
+  }
+  input:focus, select:focus{outline:none; border-color:var(--cyan);}
+  .versus-inputs{
+    display:grid; grid-template-columns:1fr auto 1fr;
+    gap:14px; align-items:end; margin-top:14px;
+  }
+  .versus-inputs .vs-mark{
+    font-family:'Archivo Black';
+    color:var(--gold);
+    font-size:20px;
+    padding-bottom:11px;
+  }
+  .path-a-input input{border-color: rgba(41,211,217,0.35);}
+  .path-b-input input{border-color: rgba(255,106,77,0.35);}
+
+  button.go{
+    margin-top:18px;
+    width:100%;
+    background:linear-gradient(90deg, var(--cyan), var(--coral));
+    color:#0e1017;
+    border:none;
+    border-radius:8px;
+    padding:14px;
+    font-family:'Archivo Black', sans-serif;
+    font-size:15px;
+    letter-spacing:0.02em;
+    cursor:pointer;
+  }
+  button.go:disabled{opacity:0.6; cursor:wait;}
+
+  /* ---- Arena result ---- */
+  #arena{display:none;}
+  .vs-header{
+    text-align:center;
+    position:relative;
+    margin:8px 0 22px;
+  }
+  .vs-badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:56px; height:56px;
+    border-radius:50%;
+    background:var(--bg-panel);
+    border:2px solid var(--gold);
+    font-family:'Archivo Black';
+    color:var(--gold);
+    font-size:16px;
+  }
+
+  .arena-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media(max-width:640px){ .arena-grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--bg-panel);
+    border-radius:14px;
+    padding:22px;
+    border-top:3px solid var(--line);
+  }
+  .card.a{border-top-color:var(--cyan);}
+  .card.b{border-top-color:var(--coral);}
+
+  .card h2{
+    font-family:'Archivo Black';
+    font-size:18px;
+    margin-bottom:16px;
+  }
+  .card.a h2{color:var(--cyan);}
+  .card.b h2{color:var(--coral);}
+
+  .stat{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+  }
+  .stat:last-of-type{border-bottom:none;}
+  .stat .label{color:var(--text-dim);}
+  .stat .value{font-family:'Space Mono', monospace; font-weight:700; text-align:right;}
+
+  .list-title{
+    font-size:12px; color:var(--text-dim); text-transform:none;
+    margin:16px 0 8px;
+  }
+  ul.pc{list-style:none; font-size:13.5px; line-height:1.6;}
+  ul.pc li{padding-left:18px; position:relative; margin-bottom:6px;}
+  ul.pc.pros li::before{content:"+"; position:absolute; left:0; color:var(--cyan); font-weight:700;}
+  ul.pc.cons li::before{content:"–"; position:absolute; left:0; color:var(--coral); font-weight:700;}
+
+  .verdict{
+    margin-top:20px;
+    background:var(--bg-panel);
+    border:1px solid var(--gold);
+    border-radius:14px;
+    padding:20px;
+  }
+  .verdict .label2{
+    font-family:'Space Mono', monospace;
+    font-size:12px; color:var(--gold);
+    margin-bottom:8px;
+  }
+  .verdict p{font-size:14.5px; line-height:1.6; color:var(--text);}
+
+  .fallback-note{
+    text-align:center; font-size:12px; color:var(--text-dim);
+    margin-top:10px; font-family:'Space Mono', monospace;
+  }
+
+  .loading{
+    display:none; text-align:center; padding:40px 0; color:var(--text-dim);
+    font-family:'Space Mono', monospace; font-size:13px;
+  }
+  .spin{
+    width:28px; height:28px; margin:0 auto 12px;
+    border:3px solid var(--line); border-top-color:var(--cyan);
+    border-radius:50%; animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">WHAT-IF CAREER SIMULATOR</div>
+    <h1>Put two futures side by side.</h1>
+    <p class="sub">Pick two career paths. See how each one actually plays out for someone at your stage — salary, risk, time, trade-offs.</p>
+  </header>
+
+  <div class="setup" id="setupPanel">
+    <div class="row two">
+      <div>
+        <label>Where are you right now?</label>
+        <input id="currentStage" placeholder="e.g. 2nd year B.Tech CSE">
+      </div>
+      <div>
+        <label>Skills you already have (optional)</label>
+        <input id="existingSkills" placeholder="e.g. Python, basic SQL">
+      </div>
+    </div>
+
+    <div class="versus-inputs">
+      <div class="path-a-input">
+        <label>Path A</label>
+        <input id="pathA" placeholder="e.g. Data Scientist">
+      </div>
+      <div class="vs-mark">VS</div>
+      <div class="path-b-input">
+        <label>Path B</label>
+        <input id="pathB" placeholder="e.g. Product Manager">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:14px;">
+      <div>
+        <label>Your risk appetite</label>
+        <select id="riskAppetite">
+          <option value="low">Low — I want stability</option>
+          <option value="moderate" selected>Moderate — balanced</option>
+          <option value="high">High — I'll bet on upside</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="go" id="runBtn" onclick="runSimulation()">Simulate both paths</button>
+  </div>
+
+  <div class="loading" id="loadingBox">
+    <div class="spin"></div>
+    Running the simulation on both paths…
+  </div>
+
+  <div id="arena">
+    <div class="vs-header">
+      <div class="vs-badge">VS</div>
+    </div>
+
+    <div class="arena-grid">
+      <div class="card a">
+        <h2 id="nameA">Path A</h2>
+        <div class="stat"><span class="label">Year 1 salary</span><span class="value" id="a_sal1"></span></div>
+        <div class="stat"><span class="label">Year 5 salary</span><span class="value" id="a_sal5"></span></div>
+        <div class="stat"><span class="label">Time to entry-level</span><span class="value" id="a_time"></span></div>
+        <div class="stat"><span class="label">Risk level</span><span class="value" id="a_risk"></span></div>
+        <div class="stat"><span class="label">Growth potential</span><span class="value" id="a_growth"></span></div>
+        <div class="stat"><span class="label">Burnout risk</span><span class="value" id="a_burnout"></span></div>
+        <div class="list-title">Working in your favour</div>
+        <ul class="pc pros" id="a_pros"></ul>
+        <div class="list-title">Watch out for</div>
+        <ul class="pc cons" id="a_cons"></ul>
+      </div>
+
+      <div class="card b">
+        <h2 id="nameB">Path B</h2>
+        <div class="stat"><span class="label">Year 1 salary</span><span class="value" id="b_sal1"></span></div>
+        <div class="stat"><span class="label">Year 5 salary</span><span class="value" id="b_sal5"></span></div>
+        <div class="stat"><span class="label">Time to entry-level</span><span class="value" id="b_time"></span></div>
+        <div class="stat"><span class="label">Risk level</span><span class="value" id="b_risk"></span></div>
+        <div class="stat"><span class="label">Growth potential</span><span class="value" id="b_growth"></span></div>
+        <div class="stat"><span class="label">Burnout risk</span><span class="value" id="b_burnout"></span></div>
+        <div class="list-title">Working in your favour</div>
+        <ul class="pc pros" id="b_pros"></ul>
+        <div class="list-title">Watch out for</div>
+        <ul class="pc cons" id="b_cons"></ul>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="label2">VERDICT</div>
+      <p id="verdictText"></p>
+    </div>
+    <div class="fallback-note" id="fallbackNote" style="display:none;">Showing fallback data — live AI service didn't respond in time.</div>
+  </div>
+
+</div>
+
+<script>
+function fillList(elId, items){
+  const el = document.getElementById(elId);
+  el.innerHTML = "";
+  (items || []).forEach(t => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    el.appendChild(li);
+  });
+}
+
+async function runSimulation(){
+  const pathA = document.getElementById("pathA").value.trim();
+  const pathB = document.getElementById("pathB").value.trim();
+  if(!pathA || !pathB){
+    alert("Enter both Path A and Path B to compare.");
+    return;
+  }
+
+  const btn = document.getElementById("runBtn");
+  btn.disabled = true;
+  btn.textContent = "Simulating…";
+  document.getElementById("loadingBox").style.display = "block";
+  document.getElementById("arena").style.display = "none";
+
+  const payload = {
+    current_stage: document.getElementById("currentStage").value.trim() || "not specified",
+    existing_skills: document.getElementById("existingSkills").value.trim(),
+    path_a: pathA,
+    path_b: pathB,
+    risk_appetite: document.getElementById("riskAppetite").value
+  };
+
+  try{
+    const res = await fetch("/api/whatif/compare", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    document.getElementById("nameA").textContent = data.path_a.career;
+    document.getElementById("a_sal1").textContent = data.path_a.salary_year1;
+    document.getElementById("a_sal5").textContent = data.path_a.salary_year5;
+    document.getElementById("a_time").textContent = data.path_a.time_to_entry_level;
+    document.getElementById("a_risk").textContent = data.path_a.risk_level;
+    document.getElementById("a_growth").textContent = data.path_a.growth_potential;
+    document.getElementById("a_burnout").textContent = data.path_a.burnout_risk;
+    fillList("a_pros", data.path_a.pros);
+    fillList("a_cons", data.path_a.cons);
+
+    document.getElementById("nameB").textContent = data.path_b.career;
+    document.getElementById("b_sal1").textContent = data.path_b.salary_year1;
+    document.getElementById("b_sal5").textContent = data.path_b.salary_year5;
+    document.getElementById("b_time").textContent = data.path_b.time_to_entry_level;
+    document.getElementById("b_risk").textContent = data.path_b.risk_level;
+    document.getElementById("b_growth").textContent = data.path_b.growth_potential;
+    document.getElementById("b_burnout").textContent = data.path_b.burnout_risk;
+    fillList("b_pros", data.path_b.pros);
+    fillList("b_cons", data.path_b.cons);
+
+    document.getElementById("verdictText").textContent = data.verdict;
+    document.getElementById("fallbackNote").style.display = data.fallback ? "block" : "none";
+
+    document.getElementById("arena").style.display = "block";
+  }catch(e){
+    alert("Something went wrong running the simulation. Please try again.");
+  }finally{
+    document.getElementById("loadingBox").style.display = "none";
+    btn.disabled = false;
+    btn.textContent = "Simulate both paths";
+  }
+}
+</script>
+</body>
+</html>

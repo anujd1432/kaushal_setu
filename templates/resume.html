@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3;
+    --ink:#1c2024;
+    --ink-soft:#4c5158;
+    --line:#e3ddd0;
+    --panel:#f2efe7;
+    --teal:#2f6f6f;
+    --teal-dark:#234f4f;
+    --gold:#b9924a;
+    --danger:#b3543f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--panel);
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+  }
+  .layout{
+    display:grid;
+    grid-template-columns: 400px 1fr;
+    min-height:100vh;
+  }
+  @media(max-width:900px){ .layout{grid-template-columns:1fr;} }
+
+  /* ---------------- EDITOR PANE ---------------- */
+  .editor{
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    padding:32px 28px 60px;
+  }
+  .editor-head{margin-bottom:26px;}
+  .kicker{
+    font-size:12px; letter-spacing:0.04em; color:var(--teal);
+    font-weight:600; margin-bottom:6px;
+  }
+  h1{
+    font-family:'Source Serif 4', serif;
+    font-size:26px;
+    line-height:1.15;
+    margin:0 0 6px;
+  }
+  .editor-head p{color:var(--ink-soft); font-size:13.5px; line-height:1.5; max-width:34ch;}
+
+  .field{margin-bottom:16px;}
+  label{
+    display:block; font-size:12.5px; font-weight:600;
+    color:var(--ink-soft); margin-bottom:5px;
+  }
+  input, textarea{
+    width:100%;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 12px;
+    font-family:'Inter', sans-serif;
+    font-size:13.5px;
+    color:var(--ink);
+    resize:vertical;
+  }
+  textarea{min-height:64px; line-height:1.5;}
+  input:focus, textarea:focus{outline:none; border-color:var(--teal);}
+
+  button.generate{
+    width:100%;
+    margin-top:8px;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    padding:13px;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  button.generate:hover{background:var(--teal-dark);}
+  button.generate:disabled{opacity:0.6; cursor:wait;}
+
+  /* ---------------- PREVIEW PANE ---------------- */
+  .preview-wrap{
+    padding:40px 32px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .preview-toolbar{
+    width:100%; max-width:680px;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px;
+  }
+  .ats-pill{
+    display:flex; align-items:center; gap:8px;
+    font-size:13px; color:var(--ink-soft);
+  }
+  .ats-pill .score{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:20px;
+    color:var(--teal-dark);
+  }
+  .print-btn{
+    background:transparent;
+    border:1px solid var(--ink-soft);
+    color:var(--ink-soft);
+    border-radius:6px;
+    padding:8px 14px;
+    font-family:'Inter'; font-size:12.5px; font-weight:600;
+    cursor:pointer;
+  }
+  .print-btn:hover{border-color:var(--ink); color:var(--ink);}
+
+  .page{
+    background:var(--paper);
+    width:100%; max-width:680px;
+    min-height:880px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.10);
+    padding:56px 52px;
+    font-family:'Source Serif 4', serif;
+    color:var(--ink);
+  }
+  .r-name{font-size:28px; font-weight:700; margin-bottom:2px;}
+  .r-role{font-size:14px; color:var(--teal-dark); font-weight:600; margin-bottom:16px; font-family:'Inter';}
+  .r-summary{font-size:14px; line-height:1.65; color:var(--ink); margin-bottom:22px;}
+
+  .r-section{margin-bottom:22px;}
+  .r-section-title{
+    font-family:'Inter'; font-size:11.5px; font-weight:700;
+    color:var(--teal-dark); letter-spacing:0.06em;
+    border-bottom:1px solid var(--line);
+    padding-bottom:5px; margin-bottom:12px;
+  }
+  .r-edu{font-size:13.5px; line-height:1.6; margin-bottom:4px;}
+
+  ul.r-bullets{margin:0; padding-left:18px;}
+  ul.r-bullets li{font-size:13.5px; line-height:1.65; margin-bottom:6px;}
+
+  .r-skills-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;}
+  .r-skill-chip{
+    font-family:'Inter'; font-size:12px;
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:4px; padding:3px 9px; color:var(--ink-soft);
+  }
+  .r-skill-label{font-family:'Inter'; font-size:11.5px; color:var(--ink-soft); margin-bottom:4px; font-weight:600;}
+
+  .placeholder-note{
+    font-family:'Inter'; font-size:13px; color:var(--ink-soft);
+    text-align:center; margin-top:120px;
+  }
+
+  /* Feedback panel below preview */
+  .feedback{
+    width:100%; max-width:680px;
+    margin-top:20px;
+    display:none;
+  }
+  .feedback-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 22px;
+    margin-bottom:12px;
+  }
+  .feedback-card h3{
+    font-family:'Inter'; font-size:13px; font-weight:700;
+    color:var(--teal-dark); margin:0 0 8px;
+  }
+  .feedback-card p, .feedback-card li{font-size:13.5px; line-height:1.6; color:var(--ink);}
+  .feedback-card ul{margin:0; padding-left:18px;}
+
+  .fallback-note{
+    font-family:'Inter'; font-size:11.5px; color:var(--ink-soft);
+    text-align:center; margin-top:8px;
+  }
+
+  @media print{
+    .editor, .preview-toolbar, .feedback, .placeholder-note{display:none !important;}
+    .preview-wrap{padding:0;}
+    .page{box-shadow:none; max-width:100%;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- EDITOR -->
+  <div class="editor">
+    <div class="editor-head">
+      <div class="kicker">RESUME BUILDER</div>
+      <h1>Write it once, get it right.</h1>
+      <p>Fill this in plainly — the AI turns it into resume language and checks it against what recruiters actually search for.</p>
+    </div>
+
+    <div class="field">
+      <label>Full name</label>
+      <input id="fullName" placeholder="e.g. Priya Sharma">
+    </div>
+
+    <div class="field">
+      <label>Target role</label>
+      <input id="targetRole" placeholder="e.g. Data Analyst">
+    </div>
+
+    <div class="field">
+      <label>Education</label>
+      <textarea id="education" placeholder="e.g. B.Tech CSE, XYZ College, 2026, CGPA 7.8"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Experience or major projects (leave blank if fresher)</label>
+      <textarea id="experience" placeholder="e.g. Built a food delivery app using React and Firebase for a college project. Interned 2 months at a local startup handling social media."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Skills (comma separated)</label>
+      <input id="skills" placeholder="e.g. Python, SQL, Excel, Communication">
+    </div>
+
+    <div class="field">
+      <label>Achievements / certifications (optional)</label>
+      <textarea id="achievements" placeholder="e.g. Won college hackathon, completed Google Data Analytics certificate"></textarea>
+    </div>
+
+    <button class="generate" id="genBtn" onclick="generateResume()">Generate resume</button>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-wrap">
+    <div class="preview-toolbar">
+      <div class="ats-pill" id="atsPill" style="display:none;">
+        <span>ATS score</span>
+        <span class="score" id="atsScoreVal">—</span>
+        <span>/100</span>
+      </div>
+      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+
+    <div class="page" id="resumePage">
+      <div class="placeholder-note">Your resume preview will appear here once generated.</div>
+    </div>
+
+    <div class="feedback" id="feedbackBox">
+      <div class="feedback-card">
+        <h3>Why this score</h3>
+        <p id="atsReasoning"></p>
+      </div>
+      <div class="feedback-card">
+        <h3>How to improve it</h3>
+        <ul id="improvementTips"></ul>
+      </div>
+    </div>
+    <div class="fallback-note" id="fallbackNote" style="display:none;">Showing fallback content — live AI service didn't respond in time.</div>
+  </div>
+
+</div>
+
+<script>
+async function generateResume(){
+  const fullName = document.getElementById("fullName").value.trim();
+  const targetRole = document.getElementById("targetRole").value.trim();
+  const education = document.getElementById("education").value.trim();
+  const skills = document.getElementById("skills").value.trim();
+
+  if(!fullName || !targetRole || !education || !skills){
+    alert("Please fill in your name, target role, education, and skills at least.");
+    return;
+  }
+
+  const payload = {
+    full_name: fullName,
+    target_role: targetRole,
+    education: education,
+    experience: document.getElementById("experience").value.trim(),
+    skills: skills,
+    achievements: document.getElementById("achievements").value.trim()
+  };
+
+  const btn = document.getElementById("genBtn");
+  btn.disabled = true;
+  btn.textContent = "Generating…";
+
+  try{
+    const res = await fetch("/api/resume/generate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    renderResume(payload, data);
+  }catch(e){
+    alert("Something went wrong generating your resume. Please try again.");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "Generate resume";
+  }
+}
+
+function renderResume(input, data){
+  const page = document.getElementById("resumePage");
+
+  const bulletsHtml = (data.experience_bullets || [])
+    .map(b => `<li>${escapeHtml(b)}</li>`).join("");
+
+  const techChips = (data.skills_categorized?.technical || [])
+    .map(s => `<span class="r-skill-chip">${escapeHtml(s)}</span>`).join("");
+  const softChips = (data.skills_categorized?.soft || [])
+    .map(s => `<span class="r-skill-chip">${escapeHtml(s)}</span>`).join("");
+
+  page.innerHTML = `
+    <div class="r-name">${escapeHtml(input.full_name)}</div>
+    <div class="r-role">${escapeHtml(input.target_role)}</div>
+    <div class="r-summary">${escapeHtml(data.professional_summary || "")}</div>
+
+    <div class="r-section">
+      <div class="r-section-title">EDUCATION</div>
+      <div class="r-edu">${escapeHtml(input.education)}</div>
+    </div>
+
+    <div class="r-section">
+      <div class="r-section-title">EXPERIENCE & PROJECTS</div>
+      <ul class="r-bullets">${bulletsHtml}</ul>
+    </div>
+
+    <div class="r-section">
+      <div class="r-section-title">SKILLS</div>
+      <div class="r-skill-label">Technical</div>
+      <div class="r-skills-row">${techChips}</div>
+      <div class="r-skill-label">Soft skills</div>
+      <div class="r-skills-row">${softChips}</div>
+    </div>
+  `;
+
+  document.getElementById("atsPill").style.display = "flex";
+  document.getElementById("atsScoreVal").textContent = data.ats_score ?? "—";
+
+  document.getElementById("atsReasoning").textContent = data.ats_reasoning || "";
+  const tipsList = document.getElementById("improvementTips");
+  tipsList.innerHTML = "";
+  (data.improvement_tips || []).forEach(t => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    tipsList.appendChild(li);
+  });
+  document.getElementById("feedbackBox").style.display = "block";
+  document.getElementById("fallbackNote").style.display = data.fallback ? "block" : "none";
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Interview Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#15171c;
+    --panel:#1c1f26;
+    --panel-2:#20232b;
+    --line:#2c303a;
+    --text:#eef0f3;
+    --text-dim:#8b909c;
+    --live:#e2574c;
+    --ai:#5b8def;
+    --good:#4caf7d;
+    --warn:#e0a83e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:720px; margin:0 auto; padding:28px 18px 80px;}
+
+  /* ---- setup screen ---- */
+  #setup{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:30px 26px;
+    margin-top:20px;
+  }
+  .kicker{
+    font-family:'Space Mono', monospace;
+    font-size:12px; color:var(--text-dim);
+    display:flex; align-items:center; gap:8px;
+    margin-bottom:10px;
+  }
+  .live-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--live);
+    animation:pulse 1.4s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+
+  h1{font-size:24px; margin:0 0 8px; line-height:1.2;}
+  #setup p.desc{color:var(--text-dim); font-size:14px; margin-bottom:22px;}
+
+  .field{margin-bottom:16px;}
+  label{display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:6px;}
+  input, select{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 13px;
+    color:var(--text);
+    font-family:inherit;
+    font-size:14px;
+  }
+  input:focus, select:focus{outline:none; border-color:var(--ai);}
+
+  button.primary{
+    width:100%;
+    background:var(--ai);
+    color:#0d1117;
+    border:none;
+    border-radius:8px;
+    padding:14px;
+    font-weight:700;
+    font-size:14.5px;
+    cursor:pointer;
+    margin-top:6px;
+  }
+  button.primary:disabled{opacity:0.6; cursor:wait;}
+
+  /* ---- interview room ---- */
+  #room{display:none;}
+
+  .room-header{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px;
+  }
+  .role-tag{font-family:'Space Mono', monospace; font-size:12px; color:var(--text-dim);}
+  .progress{font-family:'Space Mono', monospace; font-size:12px; color:var(--text-dim);}
+
+  .interviewer-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 20px;
+    margin-bottom:16px;
+  }
+  .interviewer-label{
+    display:flex; align-items:center; gap:8px;
+    font-family:'Space Mono', monospace; font-size:12px; color:var(--ai);
+    margin-bottom:12px;
+  }
+  .cat-badge{
+    background:rgba(91,141,239,0.14);
+    color:var(--ai);
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:20px;
+    font-family:'Inter';
+  }
+  .question-text{font-size:17px; line-height:1.5; font-weight:500;}
+
+  .answer-box{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  textarea{
+    width:100%; min-height:110px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 14px;
+    color:var(--text);
+    font-family:inherit;
+    font-size:14px;
+    resize:vertical;
+    margin-bottom:12px;
+  }
+  textarea:focus{outline:none; border-color:var(--ai);}
+
+  .answer-actions{display:flex; gap:10px;}
+  button.submit-ans{
+    flex:1;
+    background:var(--ai);
+    color:#0d1117;
+    border:none; border-radius:8px;
+    padding:12px; font-weight:700; font-size:13.5px; cursor:pointer;
+  }
+  button.next-q{
+    flex:1;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:8px;
+    padding:12px; font-weight:600; font-size:13.5px; cursor:pointer;
+    display:none;
+  }
+
+  .feedback-card{
+    display:none;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  .fb-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+  .fb-score{font-family:'Space Mono', monospace; font-size:22px; font-weight:700;}
+  .fb-verdict{font-size:13px; color:var(--text-dim);}
+
+  .fb-section{margin-bottom:10px;}
+  .fb-section-title{font-size:11.5px; color:var(--text-dim); margin-bottom:5px; font-weight:600;}
+  .fb-section ul{margin:0; padding-left:18px;}
+  .fb-section li{font-size:13.5px; line-height:1.6; margin-bottom:3px;}
+  .fb-tip{font-size:13.5px; line-height:1.6; color:var(--text);}
+
+  .transcript-history{margin-top:6px;}
+  .hist-item{
+    border-left:2px solid var(--line);
+    padding-left:14px;
+    margin-bottom:18px;
+    opacity:0.65;
+  }
+  .hist-q{font-size:13px; color:var(--text-dim); margin-bottom:4px;}
+  .hist-score{font-family:'Space Mono', monospace; font-size:12px;}
+
+  .loading-line{
+    text-align:center; padding:20px 0;
+    color:var(--text-dim); font-family:'Space Mono', monospace; font-size:12.5px;
+    display:none;
+  }
+
+  .done-card{
+    display:none;
+    background:var(--panel);
+    border:1px solid var(--good);
+    border-radius:14px;
+    padding:26px;
+    text-align:center;
+  }
+  .done-card h2{margin:0 0 8px;}
+  .done-card p{color:var(--text-dim); font-size:14px;}
+
+  .fallback-note{
+    text-align:center; font-size:11.5px; color:var(--text-dim);
+    margin-top:4px; font-family:'Space Mono', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="setup">
+    <div class="kicker"><span class="live-dot"></span> MOCK INTERVIEW SIMULATOR</div>
+    <h1>Step into the interview room.</h1>
+    <p class="desc">Practice with an AI interviewer built for the Indian job market. Real questions, honest feedback on every answer.</p>
+
+    <div class="field">
+      <label>Target role</label>
+      <input id="targetRole" placeholder="e.g. Data Analyst">
+    </div>
+    <div class="field">
+      <label>Experience level</label>
+      <select id="expLevel">
+        <option>Fresher</option>
+        <option>1-2 years</option>
+        <option>3+ years</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Interview type</label>
+      <select id="interviewType">
+        <option>Mixed</option>
+        <option>Technical</option>
+        <option>HR</option>
+      </select>
+    </div>
+
+    <button class="primary" id="startBtn" onclick="startInterview()">Start interview</button>
+  </div>
+
+  <div id="room">
+    <div class="room-header">
+      <div class="role-tag" id="roleTag"></div>
+      <div class="progress" id="progressTag"></div>
+    </div>
+
+    <div class="interviewer-card">
+      <div class="interviewer-label">
+        <span class="live-dot"></span> INTERVIEWER <span class="cat-badge" id="catBadge"></span>
+      </div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="answer-box">
+      <textarea id="answerInput" placeholder="Type your answer as you would say it out loud…"></textarea>
+      <div class="answer-actions">
+        <button class="submit-ans" id="submitBtn" onclick="submitAnswer()">Submit answer</button>
+        <button class="next-q" id="nextBtn" onclick="nextQuestion()">Next question →</button>
+      </div>
+    </div>
+
+    <div class="loading-line" id="loadingLine">Interviewer is reviewing your answer…</div>
+
+    <div class="feedback-card" id="feedbackCard">
+      <div class="fb-top">
+        <div class="fb-score" id="fbScore"></div>
+        <div class="fb-verdict" id="fbVerdict"></div>
+      </div>
+      <div class="fb-section">
+        <div class="fb-section-title">WHAT WORKED</div>
+        <ul id="fbStrengths"></ul>
+      </div>
+      <div class="fb-section">
+        <div class="fb-section-title">WHAT TO IMPROVE</div>
+        <ul id="fbImprovements"></ul>
+      </div>
+      <div class="fb-section">
+        <div class="fb-section-title">TIP</div>
+        <div class="fb-tip" id="fbTip"></div>
+      </div>
+      <div class="fallback-note" id="fallbackNote" style="display:none;">Fallback feedback — live AI service didn't respond in time.</div>
+    </div>
+
+    <div class="done-card" id="doneCard">
+      <h2>Interview complete 🎉</h2>
+      <p>You answered all questions. Want to try again with a different role or type?</p>
+      <button class="primary" style="margin-top:16px;" onclick="location.reload()">Start a new interview</button>
+    </div>
+
+    <div class="transcript-history" id="history"></div>
+  </div>
+
+</div>
+
+<script>
+let questions = [];
+let currentIndex = 0;
+let targetRole = "";
+let interviewType = "Mixed";
+
+async function startInterview(){
+  targetRole = document.getElementById("targetRole").value.trim();
+  if(!targetRole){
+    alert("Please enter a target role to begin.");
+    return;
+  }
+  interviewType = document.getElementById("interviewType").value;
+  const expLevel = document.getElementById("expLevel").value;
+
+  const btn = document.getElementById("startBtn");
+  btn.disabled = true;
+  btn.textContent = "Setting up…";
+
+  try{
+    const res = await fetch("/api/mock-interview/start", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({target_role: targetRole, experience_level: expLevel, interview_type: interviewType})
+    });
+    const data = await res.json();
+    questions = data.questions || [];
+    currentIndex = 0;
+
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("room").style.display = "block";
+    document.getElementById("roleTag").textContent = targetRole.toUpperCase();
+    renderQuestion();
+  }catch(e){
+    alert("Could not start the interview. Please try again.");
+    btn.disabled = false;
+    btn.textContent = "Start interview";
+  }
+}
+
+function renderQuestion(){
+  const q = questions[currentIndex];
+  document.getElementById("progressTag").textContent = `Q${currentIndex+1} / ${questions.length}`;
+  document.getElementById("catBadge").textContent = q.category;
+  document.getElementById("questionText").textContent = q.question;
+  document.getElementById("answerInput").value = "";
+  document.getElementById("feedbackCard").style.display = "none";
+  document.getElementById("submitBtn").style.display = "block";
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("doneCard").style.display = "none";
+}
+
+async function submitAnswer(){
+  const answer = document.getElementById("answerInput").value.trim();
+  if(!answer){
+    alert("Please type an answer before submitting.");
+    return;
+  }
+  const q = questions[currentIndex];
+  document.getElementById("loadingLine").style.display = "block";
+  document.getElementById("submitBtn").disabled = true;
+
+  try{
+    const res = await fetch("/api/mock-interview/feedback", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({target_role: targetRole, question: q.question, answer: answer, interview_type: interviewType})
+    });
+    const data = await res.json();
+    showFeedback(data, q, answer);
+  }catch(e){
+    alert("Could not get feedback. Please try again.");
+  }finally{
+    document.getElementById("loadingLine").style.display = "none";
+    document.getElementById("submitBtn").disabled = false;
+  }
+}
+
+function showFeedback(data, q, answer){
+  document.getElementById("fbScore").textContent = data.score + "/10";
+  document.getElementById("fbScore").style.color =
+    data.score >= 7 ? "#4caf7d" : data.score >= 4 ? "#e0a83e" : "#e2574c";
+  document.getElementById("fbVerdict").textContent = data.verdict;
+
+  const strengthsEl = document.getElementById("fbStrengths");
+  strengthsEl.innerHTML = "";
+  (data.strengths || []).forEach(s => {
+    const li = document.createElement("li"); li.textContent = s; strengthsEl.appendChild(li);
+  });
+
+  const impEl = document.getElementById("fbImprovements");
+  impEl.innerHTML = "";
+  (data.improvements || []).forEach(s => {
+    const li = document.createElement("li"); li.textContent = s; impEl.appendChild(li);
+  });
+
+  document.getElementById("fbTip").textContent = data.model_answer_tip || "";
+  document.getElementById("fallbackNote").style.display = data.fallback ? "block" : "none";
+
+  document.getElementById("feedbackCard").style.display = "block";
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("nextBtn").style.display = "block";
+
+  // add to history
+  const hist = document.getElementById("history");
+  const item = document.createElement("div");
+  item.className = "hist-item";
+  item.innerHTML = `<div class="hist-q">${escapeHtml(q.question)}</div><div class="hist-score">Score: ${data.score}/10</div>`;
+  hist.prepend(item);
+}
+
+function nextQuestion(){
+  currentIndex++;
+  if(currentIndex >= questions.length){
+    document.getElementById("room").querySelector(".interviewer-card").style.display = "none";
+    document.querySelector(".answer-box").style.display = "none";
+    document.getElementById("feedbackCard").style.display = "none";
+    document.getElementById("doneCard").style.display = "block";
+    return;
+  }
+  renderQuestion();
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
